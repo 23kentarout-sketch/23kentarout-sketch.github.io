@@ -3,7 +3,7 @@
 var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},msg=function(m){window.TOAST&&TOAST(m)};
 (function sbClient_() {
   var NS = 'http://www.w3.org/2000/svg', R = 14.5, HIT = 30, HR = 183, W = 237.5, HOG = 640, BACK = -183, TOP = HOG + 40, BOT = BACK - 35;
-  var TM = [{ c: '#d64545', k: '#fff', n: '赤' }, { c: '#f2c230', k: '#5a4300', n: '黄' }];
+  var TM = [{ c: '#c43636', k: '#fff', n: '赤' }, { c: '#f2c230', k: '#5a4300', n: '黄' }];
   var S = { s: [], l: [] }, HIST = [], near = 0, pen = 0, drag = null, svg = null, gS = null, gL = null, loaded = 0;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; }
   function e2(v) { v = Math.max(0, Math.min(1295, Math.round(v) + 300)); return ('0' + v.toString(36)).slice(-2); }
