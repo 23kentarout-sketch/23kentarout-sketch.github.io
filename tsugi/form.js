@@ -69,8 +69,8 @@ function body(fm, S, M, cam, proj) {
 const st1 = (fm, S) => S.length > 0;
 
 // 取っ手の回り方を調べて fm に入れる。fm.bt が undefined ならまだ調べていない、null なら調べたがはっきりしない。u は動画のアドレスか、開いてある動画
-async function grip(u, f, alive = () => true) { const A = AKI, own = typeof u === 'string' || Array.isArray(u), v = own ? await A.open(u) : u; try { const q = await A.turnOf(v, f.pt.map(a => [f.th + a[0] / 1000, 1, a[1] / 100, a[2] / 100]), A.camM(f.cam, f.fm.H || 720), f.cam[0], f.th, alive); if (!alive()) return false; const b = q?.bt; if (own && b?.dt) for (const k of ['th', 'he', 'tb', 'k']) if (f[k] != null) f[k] = +(f[k] - b.dt).toFixed(3); // 石の時刻を、この動画に合わせ直す
-  if (q && q.r) f.fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; f.fm.bt = b ? [b.t0, b.t1, b.a, b.w, Math.round(b.z * 100), Math.round(b.s * 100)] : null; f.fm.ft = q?.foot?.ft || null; if (q?.foot?.top) f.top = q.foot.top; return true; } finally { if (own) A.shut(v); } }
+async function grip(u, f, alive = () => true) { const A = AKI, own = typeof u === 'string' || Array.isArray(u), v = own ? await A.open(u) : u; try { const q = await A.turnOf(v, f.pt.map(a => [f.th + a[0] / 1000, 1, a[1] / 100, a[2] / 100]), A.camM(f.cam, f.fm.H || 720), f.cam[0], f.th, alive); if (!alive()) return false; const b0 = q?.bt, b = b0 && b0.w ? b0 : null; if (own && b?.dt) for (const k of ['th', 'he', 'tb', 'k']) if (f[k] != null) f[k] = +(f[k] - b.dt).toFixed(3); // 石の時刻を、この動画に合わせ直す
+  if (q && q.r) f.fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; f.fm.bt = b ? [b.t0, b.t1, b.a, b.w, Math.round(b.z * 100), Math.round(b.s * 100)] : null; f.fm.cc = b0?.cc?.length > 14 ? b0.cc.flat() : null; f.fm.ft = q?.foot?.ft || null; if (q?.foot?.top) f.top = q.foot.top; return true; } finally { if (own) A.shut(v); } }
 
 return { run, grip, stone, speeds, at, smooth, PH, PTS, IX, BONES, HOG };
 })();
