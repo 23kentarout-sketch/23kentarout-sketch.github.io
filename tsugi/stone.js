@@ -128,7 +128,13 @@ function merge(F) {
   F.forEach((A, a) => A.st.forEach(o => { if (out.some(q => Math.hypot(q.X - o.X, q.y - o.y) < .17)) return; const see = [o]; let ice = 0; F.forEach((B, b) => { if (b === a) return; const m = B.st.find(q => Math.hypot(q.X - o.X, q.y - o.y) < .17); if (m) return see.push(m); const f = B.sc(o.X, o.y, true); if (f && f.i < .45) ice++; }); if (ice > see.length - 1 || see.length < 2 && o.v < .6) return; const av = k => see.reduce((s, q) => s + q[k], 0) / see.length; out.push({ ...o, X: av('X'), x: av('x'), y: av('y'), c: av('cy') > av('cr') ? 'y' : 'r', n: see.length }); }));
   return clean(out);
 }
-return { layer, foot, seen, GX, GY, cam, fit, find, merge, level, aim, shape, R12, R8, R4, SR };
+/* 人の足もと。動かないカメラなので、何枚かの真ん中の値を背景にして、ちがう所を人とみなす。半分の大きさで見る */
+const half = im => { const w = im.width >> 1, h = im.height >> 1, o = new Uint8Array(w * h * 3), d = im.data, W = im.width; for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * 2 * W + x * 2) * 4, j = i + W * 4; for (let c = 0; c < 3; c++) o[k++] = (d[i + c] + d[i + 4 + c] + d[j + c] + d[j + 4 + c]) >> 2; } return { w, h, d: o }; };
+const median = L => { const n = L[0].d.length, o = new Uint8Array(n), a = new Uint8Array(L.length); for (let i = 0; i < n; i++) { for (let k = 0; k < L.length; k++) a[k] = L[k].d[i]; a.sort(); o[i] = a[L.length >> 1]; } return { w: L[0].w, h: L[0].h, d: o }; };
+function feet(q, bg, p, k) { const { w, h } = q, n = w * h, m = new Uint8Array(n); for (let i = 0, j = 0; i < n; i++, j += 3) m[i] = Math.max(Math.abs(q.d[j] - bg.d[j]), Math.abs(q.d[j + 1] - bg.d[j + 1]), Math.abs(q.d[j + 2] - bg.d[j + 2])) > 40 ? 1 : 0; const c = box(box(box(box(m, w, h, 5, 5, 1), w, h, 5, 5, 0), w, h, 7, 7, 0), w, h, 7, 7, 1), S = new Uint8Array(n), Z = [], g = cam(p, w * 2, h * 2), o = [0, 0, 0], O = [];
+  for (let s = 0; s < n; s++) { if (!c[s] || S[s]) continue; const P = [s]; S[s] = 1; let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let i = 0; i < P.length; i++) { const v = P[i], x = v % w, y = (v - x) / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (x > 0 && c[v - 1] && !S[v - 1]) { S[v - 1] = 1; P.push(v - 1); } if (x < w - 1 && c[v + 1] && !S[v + 1]) { S[v + 1] = 1; P.push(v + 1); } if (y > 0 && c[v - w] && !S[v - w]) { S[v - w] = 1; P.push(v - w); } if (y < h - 1 && c[v + w] && !S[v + w]) { S[v + w] = 1; P.push(v + w); } }
+    if (P.length < w * h * .00072 || y1 - y0 < h * .058) continue; const yb = y0 + (y1 - y0) * .9; let a = w, b = 0; for (const v of P) { const x = v % w; if ((v - x) / w >= yb) { if (x < a) a = x; if (x > b) b = x; } } g.g(a + b, 2 * (y1 - 2), 0, o); if (o[2] > .002) O.push([o[0] - k * p[8], o[1]]); } return O; }
+return { half, median, feet, layer, foot, seen, GX, GY, cam, fit, find, merge, level, aim, shape, R12, R8, R4, SR };
 })();
 
 /* 写真・動画から石を読んで、盤に出す画面（アキノブ と つぎの1投 で同じ） */
