@@ -269,5 +269,5 @@ async function look(v, hog) { if (v.videoWidth <= v.videoHeight) return { house:
 
 async function bgOf(v, a, b, H, g, onP) { const N = W * H, F = []; for (let i = 0; i < 15; i++) { await seekTo(v, a + (b - a) * i / 14); g.drawImage(el(v), 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, o = new Uint8Array(N * 3); for (let k = 0, j = 0; j < o.length; k += 4, j += 3) { o[j] = d[k]; o[j + 1] = d[k + 1]; o[j + 2] = d[k + 2]; } F.push(o); onP?.((i + 1) / 15); } const bg = new Uint8Array(N * 3), s = new Uint8Array(15); for (let i = 0; i < bg.length; i++) { for (let k = 0; k < 15; k++) { const x = F[k][i]; let j = k; while (j && s[j - 1] > x) { s[j] = s[j - 1]; j--; } s[j] = x; } bg[i] = s[7]; if (i % 400000 === 0) await nap(); } return bg; }
 
-return { grab: async u => open1(u), free, camL, camAdd, Gate, scan, measure, align, shot, look, open, shut, run, seekTo, el, bgOf, camM, proj, turnOf };
+return { grab: async u => open1(u), free, camL, camAdd, Gate, scan, measure, align, shot, look, open, shut, run, seekTo, el, bgOf, camM, proj, toIce, turnOf };
 })();
