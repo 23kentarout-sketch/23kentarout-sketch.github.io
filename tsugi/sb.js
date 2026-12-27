@@ -192,6 +192,8 @@ var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=
     var id = window.AKI_LIFFID;
     return id ? 'https://liff.line.me/' + id + '?tab=sb&b=' + enc() : '';
   }
+  // 写真から石を読む部品（使う時だけ読む）
+  function sbKit() { return window.AKSTONE ? Promise.resolve(AKSTONE) : new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = window.AK_STONE || 'https://23kentarout-sketch.github.io/kit/stone.js?v=@STONE@'; s.crossOrigin = 'anonymous'; s.onload = function () { window.AKSTONE ? ok(AKSTONE) : ng(); }; s.onerror = function () { s.remove(); ng(); }; document.head.appendChild(s); }); }
   function saved() { try { return JSON.parse(ls('tsugi_sb_saved') || '[]') || []; } catch (e) { return []; } }
   function savedBox(a) {
     var L = saved(), bx = el('div', 'box sbsv2');
@@ -233,6 +235,15 @@ var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=
     bl.onclick = function () { if (!S.l.length) return; push(); S.l = []; keep(); draw(); };
     var bc = el('button', '', '全部どける');
     bc.onclick = function () { if (!S.s.length && !S.l.length) return; push(); S = { s: [], l: [] }; keep(); draw(); };
+    var bk = el('button', 'sbph', '写真から並べる');
+    bk.onclick = function () {
+      if (bk.disabled) return; bk.disabled = true;
+      sbKit().then(function (K) { bk.disabled = false; K.open(function (L) { push(); S.s = L.map(function (s) { return { t: s.t, n: s.n, x: s.x, y: s.y }; }); S.l = []; keep(); draw(); if (typeof msg === 'function') msg('石を並べました。「1つ戻す」で前の並びに戻せます'); }); }, function () { bk.disabled = false; if (typeof msg === 'function') msg('読み込めませんでした。電波のある所で、もう一度押してください'); });
+    };
+    var tp = el('div', 'sbtp');
+    a.insertBefore(tp, hd);
+    tp.appendChild(hd);
+    tp.appendChild(bk);
     [bz, bp, bu, bl, bc].forEach(function (b) { bar.appendChild(b); });
     a.appendChild(bar);
     var tr = el('div', '');
