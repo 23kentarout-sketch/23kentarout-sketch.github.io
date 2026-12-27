@@ -12,6 +12,9 @@ function fitN(xs, ys, n) { const A = Array.from({ length: n + 1 }, (_, r) => [..
 // 石だけから分かること: 向き・ぶれ・速さの減り方
 function stone(pt, xr = HOG) { const s = pt.filter(a => a[1] > -170 && a[1] < HOG); if (s.length < 12) return null; const s2 = s.filter(a => a[1] < xr + 6), [b2, a2] = fitN(s2.map(p => p[1] / 100), s2.map(p => p[2]), 1), [b, a] = fitN(s.map(p => p[1] / 100), s.map(p => p[2]), 1), dev = Math.max(...smooth(s2).map(p => Math.abs(p[2] - b2 - a2 * p[1] / 100))), c = fitN(s.map(p => p[0] / 1000), s.map(p => p[1] / 100), 2), t0 = s[0][0] / 1000; return { off: Math.round(b + a * 6.4), dir: Math.round(a * 10) / 10, dev: Math.round(dev), v0: +(c[1] + 2 * c[2] * t0).toFixed(2), v1: +c[1].toFixed(2) }; }
 
+// 速さの変わり方（m/s）: 蹴り出したあと v0・いちばん遅い所 vm・手を離したあと ve。離す時に腕で押すと、ve が vm より速くなる
+function speeds(pt, xr) { const X = clamp(xr ?? 600, 400, 632), sl = P => { if (P.length < 5) return null; const n = P.length, a = P.reduce((s, p) => s + p[0], 0) / n, b = P.reduce((s, p) => s + p[1], 0) / n; let u = 0, w = 0; for (const p of P) { u += (p[0] - a) * (p[1] - b); w += (p[0] - a) ** 2; } return w ? u / w * 10 : null; }, S = (a, b) => sl(pt.filter(p => p[1] >= a && p[1] <= b)), v0 = S(-175, 30); let vm = null; for (let c = 120; c <= X - 60; c += 15) { const v = S(c - 75, c + 75); if (v != null && (vm == null || v < vm)) vm = v; } const E = pt.filter(p => p[1] >= clamp(X, 540, 585) && p[1] < 700), r = v => v == null ? null : +v.toFixed(2); return { v0: r(v0), vm: r(vm), ve: r(sl(E.length >= 5 ? E : pt.filter(p => p[1] > 500 && p[1] < 700).slice(-6))) }; }
+
 /* 骨組みの検出。はじめて使う時だけ読み込む */
 let P = null, res = null;
 const pose = () => P = P || (async () => { if (!window.Pose) await new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'pose/pose.js'; s.onload = ok; s.onerror = ng; document.head.append(s); }); const p = new Pose({ locateFile: f => 'pose/' + f }); p.setOptions({ modelComplexity: 1, smoothLandmarks: false, staticImageMode: true, minDetectionConfidence: .3, minTrackingConfidence: .3 }); p.onResults(r => res = r); await Promise.race([p.initialize(), new Promise((_, ng) => setTimeout(ng, 90000))]); return p; })().catch(e => { P = null; throw e; });
@@ -35,7 +38,7 @@ async function run(url, rec, { onP, alive = () => true, sk = true, gate } = {}) 
     if (!alive()) return null; if (fr.length < 12) return { why: '動画のコマが読めない' };
     const st = stone(pt), fm = { v: 1, k: k == null ? null : Math.round((k - th) * 1000), ...st, H };
     // 石の回転（イン・アウト）
-    try { const q = await A.turnOf(v, pt.map(a => [th + a[0] / 1000, 1, a[1] / 100, a[2] / 100]), M, cam[0], th, alive); if (q) fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; } catch (e) { console.warn('[turn]', e); } if (!alive()) return null;
+    try { const q = await A.turnOf(v, pt.map(a => [th + a[0] / 1000, 1, a[1] / 100, a[2] / 100]), M, cam[0], th, alive); if (q) { fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; const b = q.bt; if (b) fm.bt = [b.t0, b.t1, b.a, b.w, Math.round(b.z * 100), Math.round(b.s * 100)]; } } catch (e) { console.warn('[turn]', e); } if (!alive()) return null;
     let S = null; if (sk) try { const p = await pose(); S = []; for (let j = 0; j < fr.length; j++) { if (!alive()) return null; res = null; await p.send({ image: fr[j].c }); const l = res?.poseLandmarks, f = fr[j]; if (l) S.push({ f, ms: Math.round((f.t - th) * 1000), l: l.map(a => [f.x + a.x * f.n, f.y + a.y * f.n, a.visibility]) }); onP?.(.48 + .5 * j / fr.length); if (gate) await gate(); else if (j % 4 === 3) await new Promise(r => setTimeout(r)); } } catch (e) { console.warn('[form]', e); fm.no = 1; }
     if (S && S.length > 20) body(fm, S, M, cam, A.proj); else fm.no = 1;
     if (fm.rl != null) fm.dev = stone(pt, clamp(at(pt, fm.rl)[0], 330, HOG))?.dev ?? fm.dev; // 石のぶれは、手を離すまで
@@ -65,5 +68,5 @@ function body(fm, S, M, cam, proj) {
   fm.sk = Q.filter((_, i) => S[i].ms < -1100 || i % 2 === 0).map(q => [q.ms, q.p.flatMap(p => [Math.round(p[0] / W * 1000), Math.round(p[1] / fm.H * 1000)])]); }
 const st1 = (fm, S) => S.length > 0;
 
-return { run, stone, at, smooth, PH, PTS, IX, BONES, HOG };
+return { run, stone, speeds, at, smooth, PH, PTS, IX, BONES, HOG };
 })();
