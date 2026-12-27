@@ -38,14 +38,14 @@ async function run(url, rec, { onP, alive = () => true, sk = true, gate } = {}) 
     if (!alive()) return null; if (fr.length < 12) return { why: '動画のコマが読めない' };
     const st = stone(pt), fm = { v: 1, k: k == null ? null : Math.round((k - th) * 1000), ...st, H };
     // 石の回転（イン・アウト）
-    try { await grip(v, { cam, pt, th, fm }, alive); } catch (e) { console.warn('[turn]', e); } if (!alive()) return null;
+    const gp = { cam, pt, th, fm }; try { await grip(v, gp, alive); } catch (e) { console.warn('[turn]', e); } if (!alive()) return null;
     let S = null; if (sk) try { const p = await pose(); S = []; for (let j = 0; j < fr.length; j++) { if (!alive()) return null; res = null; await p.send({ image: fr[j].c }); const l = res?.poseLandmarks, f = fr[j]; if (l) S.push({ f, ms: Math.round((f.t - th) * 1000), l: l.map(a => [f.x + a.x * f.n, f.y + a.y * f.n, a.visibility]) }); onP?.(.48 + .5 * j / fr.length); if (gate) await gate(); else if (j % 4 === 3) await new Promise(r => setTimeout(r)); } } catch (e) { console.warn('[form]', e); fm.no = 1; }
     if (S && S.length > 20) body(fm, S, M, cam, A.proj); else fm.no = 1;
     if (fm.rl != null) fm.dev = stone(pt, clamp(at(pt, fm.rl)[0], 330, HOG))?.dev ?? fm.dev; // 石のぶれは、手を離すまで
     window.WOB?.clean({ cam, pt, fm });
     // 大事な場面の絵
     const tk = k ?? th - 4.9, he = rec.he ?? th - .055, tm = { set: tk - .8, kick: tk, go: tk + .8, tee: he - (rec.tee || 3.3), rel: th + (fm.rl != null ? fm.rl : -300) / 1000, hog: he + .045 }, pics = PH.map(([n]) => { const f = fr.reduce((p, c) => Math.abs(c.t - tm[n]) < Math.abs(p.t - tm[n]) ? c : p), c = document.createElement('canvas'), big = n === 'rel'; c.width = c.height = big ? 320 : 260; used.push(c); if (big) { c.getContext('2d').drawImage(f.c, 0, 0); fm.pm = Math.round((f.t - th) * 1000); fm.bx = [f.x, f.y, f.n].map(x => +x.toFixed(1)); } else c.getContext('2d').drawImage(f.c, 20, 6, 300, 300, 0, 0, 260, 260); return c.toDataURL('image/jpeg', big ? .85 : .72); }); fm.ph = PH.map(([n]) => Math.round((tm[n] - th) * 1000));
-    g.putImageData(new ImageData(out, W, H), 0, 0); const strobe = full.toDataURL('image/jpeg', .8); onP?.(1); return { fm, pics, strobe };
+    g.putImageData(new ImageData(out, W, H), 0, 0); const strobe = full.toDataURL('image/jpeg', .8); onP?.(1); return { fm, pics, strobe, top: gp.top };
   } finally { A.shut(v); A.free(...used); } }
 
 const ang = (a, b, c) => { const u = [a[0] - b[0], a[1] - b[1]], w = [c[0] - b[0], c[1] - b[1]]; return Math.acos(clamp((u[0] * w[0] + u[1] * w[1]) / (hyp(...u) * hyp(...w) || 1), -1, 1)) * 180 / Math.PI; };
@@ -70,7 +70,7 @@ const st1 = (fm, S) => S.length > 0;
 
 // 取っ手の回り方を調べて fm に入れる。fm.bt が undefined ならまだ調べていない、null なら調べたがはっきりしない。u は動画のアドレスか、開いてある動画
 async function grip(u, f, alive = () => true) { const A = AKI, own = typeof u === 'string' || Array.isArray(u), v = own ? await A.open(u) : u; try { const q = await A.turnOf(v, f.pt.map(a => [f.th + a[0] / 1000, 1, a[1] / 100, a[2] / 100]), A.camM(f.cam, f.fm.H || 720), f.cam[0], f.th, alive); if (!alive()) return false; const b = q?.bt; if (own && b?.dt) for (const k of ['th', 'he', 'tb', 'k']) if (f[k] != null) f[k] = +(f[k] - b.dt).toFixed(3); // 石の時刻を、この動画に合わせ直す
-  if (q && q.r) f.fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; f.fm.bt = b ? [b.t0, b.t1, b.a, b.w, Math.round(b.z * 100), Math.round(b.s * 100)] : null; return true; } finally { if (own) A.shut(v); } }
+  if (q && q.r) f.fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; f.fm.bt = b ? [b.t0, b.t1, b.a, b.w, Math.round(b.z * 100), Math.round(b.s * 100)] : null; f.fm.ft = q?.foot?.ft || null; if (q?.foot?.top) f.top = q.foot.top; return true; } finally { if (own) A.shut(v); } }
 
 return { run, grip, stone, speeds, at, smooth, PH, PTS, IX, BONES, HOG };
 })();
