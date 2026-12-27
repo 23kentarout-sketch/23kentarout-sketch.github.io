@@ -38,7 +38,7 @@ async function run(url, rec, { onP, alive = () => true, sk = true, gate } = {}) 
     if (!alive()) return null; if (fr.length < 12) return { why: '動画のコマが読めない' };
     const st = stone(pt), fm = { v: 1, k: k == null ? null : Math.round((k - th) * 1000), ...st, H };
     // 石の回転（イン・アウト）
-    try { const q = await A.turnOf(v, pt.map(a => [th + a[0] / 1000, 1, a[1] / 100, a[2] / 100]), M, cam[0], th, alive); if (q) { fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; const b = q.bt; if (b) fm.bt = [b.t0, b.t1, b.a, b.w, Math.round(b.z * 100), Math.round(b.s * 100)]; } } catch (e) { console.warn('[turn]', e); } if (!alive()) return null;
+    try { await grip(v, { cam, pt, th, fm }, alive); } catch (e) { console.warn('[turn]', e); } if (!alive()) return null;
     let S = null; if (sk) try { const p = await pose(); S = []; for (let j = 0; j < fr.length; j++) { if (!alive()) return null; res = null; await p.send({ image: fr[j].c }); const l = res?.poseLandmarks, f = fr[j]; if (l) S.push({ f, ms: Math.round((f.t - th) * 1000), l: l.map(a => [f.x + a.x * f.n, f.y + a.y * f.n, a.visibility]) }); onP?.(.48 + .5 * j / fr.length); if (gate) await gate(); else if (j % 4 === 3) await new Promise(r => setTimeout(r)); } } catch (e) { console.warn('[form]', e); fm.no = 1; }
     if (S && S.length > 20) body(fm, S, M, cam, A.proj); else fm.no = 1;
     if (fm.rl != null) fm.dev = stone(pt, clamp(at(pt, fm.rl)[0], 330, HOG))?.dev ?? fm.dev; // 石のぶれは、手を離すまで
@@ -68,5 +68,9 @@ function body(fm, S, M, cam, proj) {
   fm.sk = Q.filter((_, i) => S[i].ms < -1100 || i % 2 === 0).map(q => [q.ms, q.p.flatMap(p => [Math.round(p[0] / W * 1000), Math.round(p[1] / fm.H * 1000)])]); }
 const st1 = (fm, S) => S.length > 0;
 
-return { run, stone, speeds, at, smooth, PH, PTS, IX, BONES, HOG };
+// 取っ手の回り方を調べて fm に入れる。fm.bt が undefined ならまだ調べていない、null なら調べたがはっきりしない。u は動画のアドレスか、開いてある動画
+async function grip(u, f, alive = () => true) { const A = AKI, own = typeof u === 'string' || Array.isArray(u), v = own ? await A.open(u) : u; try { const q = await A.turnOf(v, f.pt.map(a => [f.th + a[0] / 1000, 1, a[1] / 100, a[2] / 100]), A.camM(f.cam, f.fm.H || 720), f.cam[0], f.th, alive); if (!alive()) return false; const b = q?.bt; if (own && b?.dt) for (const k of ['th', 'he', 'tb', 'k']) if (f[k] != null) f[k] = +(f[k] - b.dt).toFixed(3); // 石の時刻を、この動画に合わせ直す
+  if (q && q.r) f.fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; f.fm.bt = b ? [b.t0, b.t1, b.a, b.w, Math.round(b.z * 100), Math.round(b.s * 100)] : null; return true; } finally { if (own) A.shut(v); } }
+
+return { run, grip, stone, speeds, at, smooth, PH, PTS, IX, BONES, HOG };
 })();
