@@ -10,7 +10,7 @@ const at = (pt, ms) => { let i = pt.findIndex(a => a[0] >= ms); if (i < 0) i = p
 const smooth = pt => pt.map((p, i) => { const w = pt.slice(Math.max(0, i - 2), i + 3); return [p[0], p[1], Math.round(w.reduce((s, a) => s + a[2], 0) / w.length)]; });
 function fitN(xs, ys, n) { const A = Array.from({ length: n + 1 }, (_, r) => [...Array.from({ length: n + 1 }, (_, c) => xs.reduce((s, x) => s + x ** (r + c), 0)), xs.reduce((s, x, i) => s + ys[i] * x ** r, 0)]); for (let i = 0; i <= n; i++) { let k = i; for (let j = i; j <= n; j++) if (Math.abs(A[j][i]) > Math.abs(A[k][i])) k = j; [A[i], A[k]] = [A[k], A[i]]; for (let j = 0; j <= n; j++) if (j !== i) { const f = A[j][i] / A[i][i]; for (let c = i; c <= n + 1; c++) A[j][c] -= f * A[i][c]; } } return A.map((r, i) => r[n + 1] / r[i]); }
 // 石だけから分かること: 向き・ぶれ・速さの減り方
-function stone(pt) { const s = pt.filter(a => a[1] > -170 && a[1] < HOG); if (s.length < 12) return null; const [b, a] = fitN(s.map(p => p[1] / 100), s.map(p => p[2]), 1), dev = Math.max(...smooth(s).map(p => Math.abs(p[2] - b - a * p[1] / 100))), c = fitN(s.map(p => p[0] / 1000), s.map(p => p[1] / 100), 2), t0 = s[0][0] / 1000; return { off: Math.round(b + a * 6.4), dir: Math.round(a * 10) / 10, dev: Math.round(dev), v0: +(c[1] + 2 * c[2] * t0).toFixed(2), v1: +c[1].toFixed(2) }; }
+function stone(pt, xr = HOG) { const s = pt.filter(a => a[1] > -170 && a[1] < HOG); if (s.length < 12) return null; const s2 = s.filter(a => a[1] < xr + 6), [b2, a2] = fitN(s2.map(p => p[1] / 100), s2.map(p => p[2]), 1), [b, a] = fitN(s.map(p => p[1] / 100), s.map(p => p[2]), 1), dev = Math.max(...smooth(s2).map(p => Math.abs(p[2] - b2 - a2 * p[1] / 100))), c = fitN(s.map(p => p[0] / 1000), s.map(p => p[1] / 100), 2), t0 = s[0][0] / 1000; return { off: Math.round(b + a * 6.4), dir: Math.round(a * 10) / 10, dev: Math.round(dev), v0: +(c[1] + 2 * c[2] * t0).toFixed(2), v1: +c[1].toFixed(2) }; }
 
 /* 骨組みの検出。はじめて使う時だけ読み込む */
 let P = null, res = null;
@@ -34,10 +34,14 @@ async function run(url, rec, { onP, alive = () => true, sk = true, gate } = {}) 
       onP?.(.18 + .3 * (t - T0) / (T1 - T0)); }, alive);
     if (!alive()) return null; if (fr.length < 12) return { why: '動画のコマが読めない' };
     const st = stone(pt), fm = { v: 1, k: k == null ? null : Math.round((k - th) * 1000), ...st, H };
+    // 石の回転（イン・アウト）
+    try { const q = await A.turnOf(v, pt.map(a => [th + a[0] / 1000, 1, a[1] / 100, a[2] / 100]), M, cam[0], th, alive); if (q) fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; } catch (e) { console.warn('[turn]', e); } if (!alive()) return null;
     let S = null; if (sk) try { const p = await pose(); S = []; for (let j = 0; j < fr.length; j++) { if (!alive()) return null; res = null; await p.send({ image: fr[j].c }); const l = res?.poseLandmarks, f = fr[j]; if (l) S.push({ f, ms: Math.round((f.t - th) * 1000), l: l.map(a => [f.x + a.x * f.n, f.y + a.y * f.n, a.visibility]) }); onP?.(.48 + .5 * j / fr.length); if (gate) await gate(); else if (j % 4 === 3) await new Promise(r => setTimeout(r)); } } catch (e) { console.warn('[form]', e); fm.no = 1; }
     if (S && S.length > 20) body(fm, S, M, cam, A.proj); else fm.no = 1;
+    if (fm.rl != null) fm.dev = stone(pt, clamp(at(pt, fm.rl)[0], 330, HOG))?.dev ?? fm.dev; // 石のぶれは、手を離すまで
+    window.WOB?.clean({ cam, pt, fm });
     // 大事な場面の絵
-    const tk = k ?? th - 4.9, he = rec.he ?? th - .055, tm = { set: tk - .8, kick: tk, go: tk + .8, tee: he - (rec.tee || 3.3), rel: th + (fm.rl != null ? fm.rl : -300) / 1000, hog: he + .045 }, pics = PH.map(([n]) => { const f = fr.reduce((p, c) => Math.abs(c.t - tm[n]) < Math.abs(p.t - tm[n]) ? c : p), c = document.createElement('canvas'); c.width = c.height = 260; used.push(c); c.getContext('2d').drawImage(f.c, 20, 6, 300, 300, 0, 0, 260, 260); return c.toDataURL('image/jpeg', .72); }); fm.ph = PH.map(([n]) => Math.round((tm[n] - th) * 1000));
+    const tk = k ?? th - 4.9, he = rec.he ?? th - .055, tm = { set: tk - .8, kick: tk, go: tk + .8, tee: he - (rec.tee || 3.3), rel: th + (fm.rl != null ? fm.rl : -300) / 1000, hog: he + .045 }, pics = PH.map(([n]) => { const f = fr.reduce((p, c) => Math.abs(c.t - tm[n]) < Math.abs(p.t - tm[n]) ? c : p), c = document.createElement('canvas'), big = n === 'rel'; c.width = c.height = big ? 320 : 260; used.push(c); if (big) { c.getContext('2d').drawImage(f.c, 0, 0); fm.pm = Math.round((f.t - th) * 1000); fm.bx = [f.x, f.y, f.n].map(x => +x.toFixed(1)); } else c.getContext('2d').drawImage(f.c, 20, 6, 300, 300, 0, 0, 260, 260); return c.toDataURL('image/jpeg', big ? .85 : .72); }); fm.ph = PH.map(([n]) => Math.round((tm[n] - th) * 1000));
     g.putImageData(new ImageData(out, W, H), 0, 0); const strobe = full.toDataURL('image/jpeg', .8); onP?.(1); return { fm, pics, strobe };
   } finally { A.shut(v); A.free(...used); } }
 
