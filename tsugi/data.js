@@ -16,7 +16,7 @@ const REDO = ['体か石が画面から切れている', '投球の途中から�
 const SHOTCHECK = ['投球は1回だけ。長さは60秒まで', '構えるところから、手を離すまで映っている', '体と石が画面から切れていない', 'ほかの人の顔が大きく映っていない'];
 const DAY = 864e5, T0 = Date.now();
 // 見本。動画は運営者本人の投球（本人の了承あり）、文と数字は書き方の見本
-const ME1 = { kind: 'sample', id: 'me1', dur: 12, tk: 5.15, tb: 5.73, th: 9.95, he: 9.87, sp: 4.14, tee: 3.31, pic: [9.03, .371, 0, .34] }, ME2 = { kind: 'sample', id: 'me2', dur: 12, tk: 4.99, tb: 5.68, th: 9.89, he: 9.82, sp: 4.14, tee: 3.3, pic: [9.03, .25, 0, .395] };
+const ME1 = { kind: 'sample', id: 'me1', dur: 12, tk: 5.15, tb: 5.75, th: 9.95, he: 9.89, sp: 4.14, tee: 3.31, pic: [9.03, .371, 0, .34] }, ME2 = { kind: 'sample', id: 'me2', dur: 12, tk: 4.99, tb: 5.70, th: 9.89, he: 9.84, sp: 4.14, tee: 3.3, pic: [9.03, .25, 0, .395] };
 const OLDV = { front: 'me1', front2: 'me2', side: 'me1', practice: 'long', lane1: 'me1', lane2: 'me2', lane3: 'me1', aki: 'long', aki1: 'me1', aki2: 'me2' }; // 前の版で保存した見本の動画を、いまの見本に読みかえる
 const SAMPLES = [
   { id: 'K-1002', sample: true, prev: 'K-1001', plan: 'student', price: 1480, createdAt: T0 - .4 * DAY, hand: '', years: '', shot: 'ドロー', turn: '', angle: 'diag', result: '', ask: '前に教わった練習をしました。後ろの足は伸びていますか。', video: { ...ME1, rel: 9.6 }, status: 'waiting' },
