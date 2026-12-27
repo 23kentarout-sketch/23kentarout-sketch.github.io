@@ -66,5 +66,8 @@ function one(e, o) { st(); e.classList.add('akst'); const x = o.L.find(q => q.i 
 // フォームの結果から、ためる数字だけを取り出す
 const pick = f => { const fm = f.fm, hid = WOB.path(f.pt)?.hid ?? true, r = (v, p = 0) => v == null || !Number.isFinite(v) ? undefined : +v.toFixed(p); return JSON.parse(JSON.stringify({ g: r(fm.gap), o: r(fm.off), d: hid ? undefined : r(fm.dev, 1), v: hid ? undefined : r(fm.v0, 2), x: r(fm.v1, 2), h: r(fm.head), k: fm.mix ? undefined : r(fm.knee), L: fm.hand === 'L' ? 1 : undefined, ...WOB.pack(f) })); };
 // 2つの控えを合わせる: あとから書いた方を残す
-const merge = (A, B) => { const o = { ...A }; for (const i in B) if (B[i] && B[i].i && B[i].t && (!o[i] || (B[i].u || 0) > (o[i].u || 0))) o[i] = B[i]; const k = Object.keys(o); if (k.length > 2000) k.sort((a, b) => o[b].t - o[a].t).slice(2000).forEach(i => delete o[i]); return o; };
-return { kind, name, usual, diff, groups, panel, one, base, links, amp, pick, merge, day, NEED, TAKE }; })();
+// ほかのスマホから来た分は、数字と、決まった形の文字だけを通す
+const tidy = x => { if (x.n) for (const k in x.n) if (k === 'y' || k === 'c' ? typeof x.n[k] !== 'string' || x.n[k].length > 60 : !Number.isFinite(x.n[k])) delete x.n[k]; if (x.sp != null && !(x.sp > 0)) delete x.sp; if (x.hh != null && !(x.hh > 0)) delete x.hh; return x; };
+const safeF = f => { const im = s => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s), num = v => v == null || typeof v === 'number' || typeof v === 'boolean' || Array.isArray(v) && v.every(num), ok = f && f.fm && num(f.pt) && num(f.cam) && ['th', 'he', 'tb', 'k', 'tee', 'back'].every(k => num(f[k])) && Object.entries(f.fm).every(([k, v]) => k === 'hand' ? /^[RL]$/.test(v) : num(v)) && im(f.strobe) && Array.isArray(f.pics) && f.pics.length === 6 && f.pics.every(im); return ok ? f : null; };
+const merge = (A, B) => { const o = { ...A }; for (const i in B) if (B[i] && B[i].i && B[i].t && (!o[i] || (B[i].u || 0) > (o[i].u || 0))) o[i] = tidy(B[i]); const k = Object.keys(o); if (k.length > 2000) k.sort((a, b) => o[b].t - o[a].t).slice(2000).forEach(i => delete o[i]); return o; };
+return { kind, name, usual, diff, groups, panel, one, base, links, amp, pick, merge, safeF, day, NEED, TAKE }; })();
