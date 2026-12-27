@@ -85,7 +85,7 @@ function layer(im, p) {
   const w = im.width, h = im.height, n = w * h, { H, S, V } = hsv(im.data, n), ye = new Uint8Array(n), re = new Uint8Array(n), gr = new Uint8Array(n), body = new Uint8Array(n), g = cam(p, w, h), o = [0, 0, 0], s = p[8];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, a = H[i], b = S[i], v = V[i], red = a <= 9 || a >= 168, green = a > 55 && a < 95 && b > 62 && v > 55; let inr = false; if (red && b > 55) { g.g(x, y, 0, o); if (o[2] > .01) { const k = Math.round(o[0] / s); inr = Math.hypot(o[0] - k * s, o[1]) < .72; } }
     const Y = a >= 17 && a <= 40 && b > 105 && v > 90, Q = red && (inr ? b > 146 && v > 45 && v < 175 : b > 95 && v > 45 && (v < 128 || b > 175) || b > 62 && v < 118 && v > 40), G = v < 135 && !green && !Y && !(red && b > 60 && v >= (inr ? 84 : 108)); ye[i] = Y; re[i] = Q; gr[i] = G; body[i] = Y || Q || G; }
-  return { w, h, ye, re, gr, body, used: new Uint8Array(n) };
+  return { w, h, ye, re, gr, body, V, used: new Uint8Array(n) };
 }
 function scorer(g, D) {
   const { w, h, ye, re, gr, body, used } = D;
@@ -96,6 +96,15 @@ function scorer(g, D) {
     for (let y = y0; y <= y1; y++) { const r = y * w; for (let x = x0; x <= x1; x++) { const A = inR(a, x, y), B = inR(b, x, y), Q = inR(c, x, y); if (!A && !B && !Q) continue; if (A) na++; const i = r + x; if (used[i]) continue; if (A) { ni++; si += body[i]; sg += gr[i]; } else if (B && !Q) { no++; so += body[i]; } if (A || Q) { nh++; sy += ye[i]; sr += re[i]; } } }
     if (ni < .45 * na || no < 5) return full ? null : -1; const v = si / ni - so / no * .75; return full ? { v, y: sy / nh, r: sr / nh, g: sg / ni, i: si / ni, o: so / no, seen: ni / na } : v;
   };
+}
+/* 置き場所の直し: 石の下のふち（暗い石 → 明るい氷 に変わる行）に、本物の石の丸みの下のふちを合わせる。
+   12/27 の映像で、直す前は手前へ平均5cm・最大9cm ずれていて、いちばん近い石が入れかわっていた */
+const PRO = [[.0635, 0], [.09, .007], [.11, .015], [.13, .03], [.1455, .055]];
+function foot(D, g, L) {
+  const { w, h, V } = D, o = [0, 0], at = (X, Y) => { let m = -1e9; for (const [r, z] of PRO) { g.q(X, Y - r, z, o); if (o[1] > m) m = o[1]; } return m; };
+  L.forEach(s => { const yb = at(s.X, s.y); g.q(s.X - .06, s.y, .05, o); const xa = o[0]; g.q(s.X + .06, s.y, .05, o); const xb = o[0], W = (xb - xa) / .12 * SR, up = Math.max(3, W * .42), dn = Math.max(2, W * .22), E = []; if (!(xb > xa)) return;
+    for (let i = 0; i <= 8; i++) { const x = Math.round(xa + (xb - xa) * i / 8); if (x < 1 || x >= w - 1) continue; let bg = 22, by = null; for (let y = Math.ceil(yb - up); y <= yb + dn; y++) { if (y < 3 || y + 3 >= h) continue; const f = q => (V[q * w + x - 1] + V[q * w + x] + V[q * w + x + 1]) / 3, d = (f(y + 1) + f(y + 2) - f(y) - f(y - 1)) / 2; if (d > bg && f(y) < 150) { bg = d; by = y; } } if (by != null) E.push(by + .5); }
+    if (E.length < 5) return; E.sort((a, b) => a - b); if (E[E.length - 2] - E[1] > W * .3) return; const e = E[E.length >> 1], k = (at(s.X, s.y - .05) - at(s.X, s.y + .05)) / .1, dy = cl(-(e - yb) / k, -.12, .16); s.y += dy; s.dy = dy; });
 }
 /* 1枚から石を探す。k = どのハウスか（0 が合わせたハウス、-1 左どなり…） */
 function find(im, p, ks) {
@@ -108,7 +117,7 @@ function find(im, p, ks) {
     if (f && f.v > .44 && f.g > .42 && f.o < .62 && f.i > .56 && Math.max(f.y, f.r) > .015 && got.every(q => Math.hypot(q.X - x, q.y - y) > .25)) { got.push({ X: x, x: x - k * s, y, k, c: f.y > f.r ? 'y' : 'r', cy: f.y, cr: f.r, v: f.v, seen: f.seen });
       for (const q of [rows(shape(g, x, y, 1, .114)), rows(shape(g, x, y, .75, .19))]) for (let i = 0; i < q.L.length; i++) for (let u = Math.max(0, Math.round(q.L[i])); u <= Math.min(w - 1, Math.round(q.R[i])); u++) D.used[(q.y0 + i) * w + u] = 1;
       C.forEach(q => { if (near(q, .24)) q[0] = -9; else if (q[0] > -9 && near(q, .9)) q[0] = sc(q[1], q[2]); }); } else { C.forEach(q => { if (near(q, .05)) q[0] = -9; }); C[m][0] = -9; } }
-  D.used.fill(0); return { st: got, sc, D };
+  D.used.fill(0); foot(D, g, got); return { st: got, sc, D };
 }
 /* 氷が見えている所の地図（15cm ごと。1 = 氷か輪が見えている、0 = 何かある・人に隠れている） */
 const GX = 30, GY = 55; function seen(D, p, w, h, k) { const g = cam(p, w, h), I = integral(D.body, w, h), o = [0, 0], M = new Uint8Array(GX * GY); for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const X = -2.175 + i * .15 + k * p[8], Y = -2.0 + j * .15; g.q(X, Y, .05, o); if (o[0] !== o[0]) continue; const W = SR * p[0] / g.dist(X, Y), a = Math.floor(o[0] - W), b = Math.ceil(o[0] + W), c = Math.floor(o[1] - W * .45), e = Math.ceil(o[1] + W * .4); if (a < 0 || b >= w || c < 0 || e >= h) continue; if (sum(I, w, a, c, b, e) / ((b - a) * (e - c)) < .3) M[j * GX + i] = 1; } return M; }
@@ -119,7 +128,7 @@ function merge(F) {
   F.forEach((A, a) => A.st.forEach(o => { if (out.some(q => Math.hypot(q.X - o.X, q.y - o.y) < .17)) return; const see = [o]; let ice = 0; F.forEach((B, b) => { if (b === a) return; const m = B.st.find(q => Math.hypot(q.X - o.X, q.y - o.y) < .17); if (m) return see.push(m); const f = B.sc(o.X, o.y, true); if (f && f.i < .45) ice++; }); if (ice > see.length - 1 || see.length < 2 && o.v < .6) return; const av = k => see.reduce((s, q) => s + q[k], 0) / see.length; out.push({ ...o, X: av('X'), x: av('x'), y: av('y'), c: av('cy') > av('cr') ? 'y' : 'r', n: see.length }); }));
   return clean(out);
 }
-return { seen, GX, GY, cam, fit, find, merge, level, aim, shape, R12, R8, R4, SR };
+return { layer, foot, seen, GX, GY, cam, fit, find, merge, level, aim, shape, R12, R8, R4, SR };
 })();
 
 /* 写真・動画から石を読んで、盤に出す画面（アキノブ と つぎの1投 で同じ） */
