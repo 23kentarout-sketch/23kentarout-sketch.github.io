@@ -18,9 +18,9 @@ const pose = () => P = P || (async () => { if (!window.Pose) await new Promise((
 
 const PH = [['set', '構える'], ['kick', '蹴り出す'], ['go', '滑り出す'], ['tee', '円の真ん中'], ['rel', '手を離す'], ['hog', 'ホグライン']];
 // rec = { th, cam, pt, k, tee }（秒は動画の頭から）。戻りは { fm, pics: [絵], strobe }
-async function run(url, rec, { onP, alive = () => true, sk = true } = {}) {
-  const { th, cam } = rec, pt = rec.pt, A = AKI, v = await A.open(url); try {
-    const H = Math.round(W * v.videoHeight / v.videoWidth), M = A.camM(cam, H), k = rec.k ?? null, T0 = Math.max(.05, (k ?? th - 4.9) - 1.1), T1 = Math.min((v.duration || 99) - .06, th + .12), full = document.createElement('canvas'); full.width = W; full.height = H; const g = full.getContext('2d', { willReadFrequently: true });
+async function run(url, rec, { onP, alive = () => true, sk = true, gate } = {}) {
+  const { th, cam } = rec, pt = rec.pt, A = AKI, v = await A.open(url), used = []; try {
+    const H = Math.round(W * v.videoHeight / v.videoWidth), M = A.camM(cam, H), k = rec.k ?? null, T0 = Math.max(.05, (k ?? th - 4.9) - 1.1), T1 = Math.min((v.duration || 99) - .06, th + .12), full = document.createElement('canvas'); full.width = W; full.height = H; used.push(full); const g = full.getContext('2d', { willReadFrequently: true });
     const bg = await A.bgOf(v, Math.max(0, th - 8), Math.min(th + 1.1, (v.duration || 99) - .1), H, g, p => onP?.(.18 * p)); if (!alive()) return null;
     const ts = []; for (let t = T0; t < th - 1.1; t += .1) ts.push(t); for (let t = th - 1.1; t <= T1; t += .05) ts.push(t);
     // 体が入る四角: 石の少し後ろを中心に、実際の約2.2m分
@@ -30,16 +30,16 @@ async function run(url, rec, { onP, alive = () => true, sk = true } = {}) {
       if (s < stT.length && t >= stT[s] - .017) { s++; g.drawImage(A.el(v), 0, 0, W, H); const [x, y, n] = box(t), bx = Math.round(clamp(x - n * .04, 0, W - 2)), by = Math.round(clamp(y - n * .02, 0, H - 2)), bw = Math.round(clamp(n * 1.12, 2, W - bx)), bh = Math.round(clamp(n * 1.06, 2, H - by)), d = g.getImageData(bx, by, bw, bh).data, m = new Float32Array(bw * bh); for (let q = 0, yy = 0; yy < bh; yy++) for (let xx = 0, j = ((yy + by) * W + bx) * 3; xx < bw; xx++, q++, j += 3) { const e = Math.abs(d[q * 4] - bg[j]) + Math.abs(d[q * 4 + 1] - bg[j + 1]) + Math.abs(d[q * 4 + 2] - bg[j + 2]); m[q] = e > 95 ? 1 : e > 45 ? (e - 45) / 50 : 0; }
         // 小さなちりを消し、ふちをなめらかに
         const f = new Float32Array(m.length); for (let yy = 1; yy < bh - 1; yy++) for (let xx = 1; xx < bw - 1; xx++) { const q = yy * bw + xx; f[q] = (m[q] * 4 + (m[q - 1] + m[q + 1] + m[q - bw] + m[q + bw]) * 2 + m[q - bw - 1] + m[q - bw + 1] + m[q + bw - 1] + m[q + bw + 1]) / 16; } for (let q = 0, yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++, q++) { const a = clamp((f[q] - .3) * 2.2, 0, 1); if (!a) continue; const o = ((yy + by) * W + xx + bx) * 4; for (let c = 0; c < 3; c++) out[o + c] = out[o + c] * (1 - a) + d[q * 4 + c] * a; } }
-      if (i < ts.length && t >= ts[i] - .012) { while (i < ts.length && ts[i] <= t + .012) i++; const [x, y, n, X, Y] = box(t), c = document.createElement('canvas'); c.width = c.height = 320; const z = c.getContext('2d'); z.fillStyle = '#8a8f96'; z.fillRect(0, 0, 320, 320); z.drawImage(A.el(v), x * v.videoWidth / W, y * v.videoHeight / H, n * v.videoWidth / W, n * v.videoHeight / H, 0, 0, 320, 320); fr.push({ t, x, y, n, X, Y, c }); }
+      if (i < ts.length && t >= ts[i] - .012) { while (i < ts.length && ts[i] <= t + .012) i++; const [x, y, n, X, Y] = box(t), c = document.createElement('canvas'); c.width = c.height = 320; used.push(c); const z = c.getContext('2d'); z.fillStyle = '#8a8f96'; z.fillRect(0, 0, 320, 320); z.drawImage(A.el(v), x * v.videoWidth / W, y * v.videoHeight / H, n * v.videoWidth / W, n * v.videoHeight / H, 0, 0, 320, 320); fr.push({ t, x, y, n, X, Y, c }); }
       onP?.(.18 + .3 * (t - T0) / (T1 - T0)); }, alive);
-    if (!alive() || fr.length < 12) return null;
+    if (!alive()) return null; if (fr.length < 12) return { why: '動画のコマが読めない' };
     const st = stone(pt), fm = { v: 1, k: k == null ? null : Math.round((k - th) * 1000), ...st, H };
-    let S = null; if (sk) try { const p = await pose(); S = []; for (let j = 0; j < fr.length; j++) { if (!alive()) return null; res = null; await p.send({ image: fr[j].c }); const l = res?.poseLandmarks, f = fr[j]; if (l) S.push({ f, ms: Math.round((f.t - th) * 1000), l: l.map(a => [f.x + a.x * f.n, f.y + a.y * f.n, a.visibility]) }); onP?.(.48 + .5 * j / fr.length); if (j % 4 === 3) await new Promise(r => setTimeout(r)); } } catch (e) { console.warn('[form]', e); fm.no = 1; }
+    let S = null; if (sk) try { const p = await pose(); S = []; for (let j = 0; j < fr.length; j++) { if (!alive()) return null; res = null; await p.send({ image: fr[j].c }); const l = res?.poseLandmarks, f = fr[j]; if (l) S.push({ f, ms: Math.round((f.t - th) * 1000), l: l.map(a => [f.x + a.x * f.n, f.y + a.y * f.n, a.visibility]) }); onP?.(.48 + .5 * j / fr.length); if (gate) await gate(); else if (j % 4 === 3) await new Promise(r => setTimeout(r)); } } catch (e) { console.warn('[form]', e); fm.no = 1; }
     if (S && S.length > 20) body(fm, S, M, cam, A.proj); else fm.no = 1;
     // 大事な場面の絵
-    const tk = k ?? th - 4.9, he = rec.he ?? th - .055, tm = { set: tk - .8, kick: tk, go: tk + .8, tee: he - (rec.tee || 3.3), rel: th + (fm.rl != null ? fm.rl : -300) / 1000, hog: he + .045 }, pics = PH.map(([n]) => { const f = fr.reduce((p, c) => Math.abs(c.t - tm[n]) < Math.abs(p.t - tm[n]) ? c : p), c = document.createElement('canvas'); c.width = c.height = 260; c.getContext('2d').drawImage(f.c, 20, 6, 300, 300, 0, 0, 260, 260); return c.toDataURL('image/jpeg', .72); }); fm.ph = PH.map(([n]) => Math.round((tm[n] - th) * 1000));
+    const tk = k ?? th - 4.9, he = rec.he ?? th - .055, tm = { set: tk - .8, kick: tk, go: tk + .8, tee: he - (rec.tee || 3.3), rel: th + (fm.rl != null ? fm.rl : -300) / 1000, hog: he + .045 }, pics = PH.map(([n]) => { const f = fr.reduce((p, c) => Math.abs(c.t - tm[n]) < Math.abs(p.t - tm[n]) ? c : p), c = document.createElement('canvas'); c.width = c.height = 260; used.push(c); c.getContext('2d').drawImage(f.c, 20, 6, 300, 300, 0, 0, 260, 260); return c.toDataURL('image/jpeg', .72); }); fm.ph = PH.map(([n]) => Math.round((tm[n] - th) * 1000));
     g.putImageData(new ImageData(out, W, H), 0, 0); const strobe = full.toDataURL('image/jpeg', .8); onP?.(1); return { fm, pics, strobe };
-  } finally { A.shut(v); } }
+  } finally { A.shut(v); A.free(...used); } }
 
 const ang = (a, b, c) => { const u = [a[0] - b[0], a[1] - b[1]], w = [c[0] - b[0], c[1] - b[1]]; return Math.acos(clamp((u[0] * w[0] + u[1] * w[1]) / (hyp(...u) * hyp(...w) || 1), -1, 1)) * 180 / Math.PI; };
 // 画面の点を、石の通り道の上に立てた面へ写す（横から見た形になる）。戻りは 石からの前後 cm, 高さ cm
@@ -47,7 +47,7 @@ function side(M, u, v, X, Y) { const a = M[0][0] - u * M[2][0], b = M[0][2] - u 
 function body(fm, S, M, cam, proj) {
   // 投げる手: 取っ手に近いほう
   const near = S.filter(s => s.ms > -2600 && s.ms < -500), dist = (s, w) => { const q = proj(M, s.f.X / 100, s.f.Y / 100, .2), n = w === 16 ? [16, 18, 20, 22] : [15, 17, 19, 21], h = [0, 1].map(c => n.reduce((a, k) => a + s.l[k][c], 0) / 4), z = cam[0] / q[2]; return [(h[0] - q[0]) / z, (h[1] - q[1]) / z]; }; if (near.length < 8) { fm.no = 1; return; }
-  const r = med(near.map(s => hyp(...dist(s, 16)))), l = med(near.map(s => hyp(...dist(s, 15)))), hand = r <= l ? 16 : 15; if (Math.min(r, l) > .3) { fm.no = 1; return; } fm.hand = hand === 16 ? 'R' : 'L'; const rt = hand === 16, sh = rt ? 12 : 11, el = rt ? 14 : 13, hp = rt ? 24 : 23, kn = rt ? 26 : 25, an = rt ? 28 : 27;
+  const r = med(near.map(s => hyp(...dist(s, 16)))), l = med(near.map(s => hyp(...dist(s, 15)))), hand = r <= l ? 16 : 15; if (Math.min(r, l) > .3) { fm.no = 1; return; } fm.hand = hand === 16 ? 'R' : 'L'; if (Math.max(r, l) < .2) fm.mix = 1; /* ほかの人の体が混じっている */ const rt = hand === 16, sh = rt ? 12 : 11, el = rt ? 14 : 13, hp = rt ? 24 : 23, kn = rt ? 26 : 25, an = rt ? 28 : 27;
   // 前後3つの真ん中の値で、飛びを消す
   const Q = S.map((s, i) => { const w = S.slice(Math.max(0, i - 1), i + 2); return { ms: s.ms, X: s.f.X, Y: s.f.Y, p: PTS.map(k => [0, 1].map(c => med(w.map(a => a.l[k][c] - (a.f.x - s.f.x) - (a.f.n - s.f.n) / 2)))) }; }), one = S.map(s => ({ ms: s.ms, z: PTS.map(k => side(M, s.l[k][0], s.l[k][1], s.f.X / 100, s.f.Y / 100)) }));
   // 手を離した時刻: 手と取っ手の間が、握っている時より5cm開いたままになる所
