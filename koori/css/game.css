@@ -51,6 +51,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 #big b{display:block;font-weight:900;font-size:60px;line-height:1.05;color:#fff;-webkit-text-stroke:11px #262b57;paint-order:stroke fill}
 #big small{display:block;font-weight:900;font-size:19px;line-height:1.3;margin-top:4px;color:#fff;-webkit-text-stroke:6px #262b57;paint-order:stroke fill}
 #big.hot b{color:#ffd23f}
+#big.ex b{font-size:38px;-webkit-text-stroke:9px #262b57;white-space:nowrap}
 #big.ice{background:none;padding:0;border-radius:0}
 #big.ice b{color:#a9e2ff}
 #big.turn{top:auto;bottom:64px}
