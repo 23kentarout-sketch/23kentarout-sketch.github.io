@@ -940,7 +940,7 @@ const during0 = V.during; V.during = () => { if (tl.mode !== 'auto') return duri
 <details class="oth"><summary>ほかの使い方</summary><div class="three tool">${[...(store.db ? [['take', 'テイクのタイムを計る', 'スマホ2台で、ホグラインからホグラインまでを計ります。']] : []), ['mirror', '数秒前の自分を映す', '投げて戻ってくると、いまの1投が見られます。'], ['manual', 'ボタンで計る', 'スマホを置けないときに、人が押して計ります。'], ['vtime', '動画を止めて計る', '線を通った瞬間を自分で選びます。']].map(([h, t, d]) => `<a href="#${h}"><h3>${t}</h3><p>${d}</p></a>`).join('')}</div></details></div>`,
   on() { syncWho(); $('#sayA').onchange = e => { tl.say = e.target.checked; saveTl(); if (tl.say) say('タイムを読みます'); }; if ($('#upA')) $('#upA').onchange = e => { lsSet('tsugi-up', e.target.checked ? 1 : 0); if (e.target.checked) pump(); }; if ($('#tkX')) $('#tkX').onclick = () => { tkS.on = 0; tkSave(); tkStop(); stopCam(); render(true); }; paintCam(); paintToday(); if (tryS) { tryS = 0; startCam(true); } } }; };
 /* 点のつく練習メニュー（menu.js） */
-const mnuT = () => realT().filter(t => t.sp && Date.now() - t.t < 6 * 36e5).sort((a, b) => a.t - b.t).map(t => ({ id: t.id, t: t.t, v: +t.sp.toFixed(2) }));
+const mnuT = () => clips(true).filter(t => !smpT(t) && t.sp && Date.now() - t.t < 6 * 36e5).sort((a, b) => a.t - b.t).map(t => ({ id: t.id, t: t.t, v: +t.sp.toFixed(2) }));
 V.menu = () => ({ h: `<div class="pg"><p><a href="#during">つけっぱなし撮影に戻る</a></p><h1>練習メニュー</h1>${AKMENU.html()}</div>`, on() { AKMENU.on($('#mnu'), { names: () => people().map(p => p.name), times: mnuT, toast, ask: confirmBox, line: lineBtn }); clearInterval(tick); tick = setInterval(() => AKMENU.tick(), 1500); } });
 V.guide = () => ({ h: `<div class="wrap nar"><p><a href="#during">つけっぱなし撮影に戻る</a></p><h1>スマホの置き方</h1>${cgHow()}<section class="cg"><h2>動画で分かること、分からないこと</h2>${seenT}</section></div>` });
 
