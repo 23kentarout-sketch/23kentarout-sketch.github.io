@@ -16,7 +16,9 @@ function stone(pt, xr = HOG) { const s = pt.filter(a => a[1] > -170 && a[1] < HO
 function speeds(pt, xr) { const X = clamp(xr ?? 600, 400, 632), sl = P => { if (P.length < 5) return null; const n = P.length, a = P.reduce((s, p) => s + p[0], 0) / n, b = P.reduce((s, p) => s + p[1], 0) / n; let u = 0, w = 0; for (const p of P) { u += (p[0] - a) * (p[1] - b); w += (p[0] - a) ** 2; } return w ? u / w * 10 : null; }, S = (a, b) => sl(pt.filter(p => p[1] >= a && p[1] <= b)), v0 = S(-175, 30); let vm = null; for (let c = 120; c <= X - 60; c += 15) { const v = S(c - 75, c + 75); if (v != null && (vm == null || v < vm)) vm = v; } const E = pt.filter(p => p[1] >= clamp(X, 540, 585) && p[1] < 700), r = v => v == null ? null : +v.toFixed(2); return { v0: r(v0), vm: r(vm), ve: r(sl(E.length >= 5 ? E : pt.filter(p => p[1] > 500 && p[1] < 700).slice(-6))) }; }
 
 /* 骨組みの検出。はじめて使う時だけ読み込む */
-let P = null, res = null;
+let P = null, res = null, noGL = 0;
+// 骨組みの部品は、WebGL が使えない時に英語の警告の窓を出す。窓は出さず、骨組みなしで進める
+const al0 = window.alert; window.alert = m => { if (/WebGL/i.test(m)) { noGL = 1; return; } return al0.call(window, m); };
 const pose = () => P = P || (async () => { if (!window.Pose) await new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'pose/pose.js'; s.onload = ok; s.onerror = ng; document.head.append(s); }); const p = new Pose({ locateFile: f => 'pose/' + f }); p.setOptions({ modelComplexity: 1, smoothLandmarks: false, staticImageMode: true, minDetectionConfidence: .3, minTrackingConfidence: .3 }); p.onResults(r => res = r); await Promise.race([p.initialize(), new Promise((_, ng) => setTimeout(ng, 90000))]); return p; })().catch(e => { P = null; throw e; });
 
 const PH = [['set', '構える'], ['kick', '蹴り出す'], ['go', '滑り出す'], ['tee', '円の真ん中'], ['rel', '手を離す'], ['hog', 'ホグライン']];
@@ -39,7 +41,7 @@ async function run(url, rec, { onP, alive = () => true, sk = true, gate } = {}) 
     const st = stone(pt), fm = { v: 1, k: k == null ? null : Math.round((k - th) * 1000), ...st, H };
     // 石の回転（イン・アウト）
     const gp = { cam, pt, th, fm }; try { await grip(v, gp, alive); } catch (e) { console.warn('[turn]', e); } if (!alive()) return null;
-    let S = null; if (sk) try { const p = await pose(); S = []; for (let j = 0; j < fr.length; j++) { if (!alive()) return null; res = null; await p.send({ image: fr[j].c }); const l = res?.poseLandmarks, f = fr[j]; if (l) S.push({ f, ms: Math.round((f.t - th) * 1000), l: l.map(a => [f.x + a.x * f.n, f.y + a.y * f.n, a.visibility]) }); onP?.(.48 + .5 * j / fr.length); if (gate) await gate(); else if (j % 4 === 3) await new Promise(r => setTimeout(r)); } } catch (e) { console.warn('[form]', e); fm.no = 1; }
+    let S = null; if (sk) try { const p = await pose(); S = []; for (let j = 0; j < fr.length; j++) { if (!alive()) return null; res = null; await p.send({ image: fr[j].c }); if (noGL) { noGL = 0; P = null; throw Error('WebGL が使えない'); } const l = res?.poseLandmarks, f = fr[j]; if (l) S.push({ f, ms: Math.round((f.t - th) * 1000), l: l.map(a => [f.x + a.x * f.n, f.y + a.y * f.n, a.visibility]) }); onP?.(.48 + .5 * j / fr.length); if (gate) await gate(); else if (j % 4 === 3) await new Promise(r => setTimeout(r)); } } catch (e) { console.warn('[form]', e); fm.no = 1; }
     if (S && S.length > 20) body(fm, S, M, cam, A.proj); else fm.no = 1;
     if (fm.rl != null) fm.dev = stone(pt, clamp(at(pt, fm.rl)[0], 330, HOG))?.dev ?? fm.dev; // 石のぶれは、手を離すまで
     window.WOB?.clean({ cam, pt, fm });
