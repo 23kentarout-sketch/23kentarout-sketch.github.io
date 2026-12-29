@@ -4,7 +4,7 @@
 <link rel="apple-touch-icon" href="b-180.png"><link rel="icon" type="image/png" href="b-192.png">
 <style>body{margin:0;background:#101a15;color:#eef3ee;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;padding:0 16px 40px;line-break:strict}header{display:flex;gap:12px;align-items:center;padding:18px 0;border-bottom:2px solid #1e5a3e;margin-bottom:8px}.lf svg{display:block;width:34px;height:42px}header small{font-weight:800;letter-spacing:.04em;color:#cfdacf}header small b,.mk b{color:#f2be36}h1{font-size:21px;line-height:1.4;margin:0}h2{font-size:18px;line-height:1.5;margin:24px 0 10px}p{margin:0 0 12px;color:#cfdacf}main{max-width:520px;margin:0 auto}.pk{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pk button{border:2px solid #2a3a30;border-radius:16px;background:#17241c;color:#eef3ee;font:inherit;padding:16px 10px;text-align:center;display:grid;justify-items:center;gap:6px;align-content:start}.pk button[aria-pressed=true]{border-color:#f2be36}.pk img{width:92px;height:92px;border-radius:21px}.pk span{font-size:14px;line-height:1.5;color:#b9c7bb}.mk{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:800;margin-top:28px;color:#cfdacf}.mk .lf svg{width:18px;height:23px}[hidden]{display:none!important}</style><script>(function(){var q=new URLSearchParams(location.search),i=q.get('i')||(q.get('hc')||'').charAt(7).toLowerCase();try{i=/^[ab]$/.test(i)?i:localStorage.getItem('try_i')||'b';localStorage.setItem('try_i',i)}catch(e){i='b'}
 var app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-window.TRY_ICON=new URL(i,location.href.replace(/[?#].*$/,'')).href;window.TRY_LINE=!app&&q.get('hs')!=='1';
+window.TRY_ICON=new URL(i,location.href.replace(/[?#].*$/,'')).href;window.TRY_IOS=q.get('v')==='ios';window.TRY_LINE=!app&&q.get('hs')!=='1';
 [].forEach.call(document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]'),function(l){l.href=i+(l.rel==='icon'?'-192.png':'-180.png')});
 var f=window.fetch;window.fetch=function(u,o){if(u!=='mihon')return f.apply(this,arguments);var b=JSON.parse(o.body),r={};
 if(b.op==='home_new')r={code:'MHNASPE'+i.toUpperCase(),exp:Date.now()+864e5};if(b.op==='home_use')r={user:'mihon',name:'見本',pack:''};if(b.op==='home_list'||b.op==='home_off')r=b.op==='home_off'?[]:[{id:'mihon0000000',l:'iPhone',m:Date.now(),at:Date.now()}];
@@ -18,7 +18,7 @@ window.liff={openWindow:function(x){location.href=x.url}};window.AKI_READY=funct
    止め方: ak-flags.json の flags.home=false（足す入口だけ消える。つないだ人はそのまま使える） */
 (function(){'use strict';
 var KEY='try_home',DR='try_home_draft',N=navigator,UA=N.userAgent||'',D=document,W=window;
-var LINE=window.TRY_LINE,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&N.maxTouchPoints>1),AND=/Android/.test(UA);
+var LINE=window.TRY_LINE,IOS=window.TRY_IOS||/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&N.maxTouchPoints>1),AND=/Android/.test(UA);
 var APP=N.standalone===true||!!(W.matchMedia&&['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));
 var EXEC='mihon',ICON=window.TRY_ICON,me=null,box=null,late=null;
 /* つなぐ時に写す、このスマホだけの控え。置き場の鍵や、だれでも同じ一覧は入れない */
@@ -115,7 +115,7 @@ function entry(){if(APP||GUIDE||D.getElementById('akHb'))return;try{if(W.AK_FLAG
 /* アイコンから開いたままの時: 30分以上あけて戻ったら、新しい版を取りに行く（撮影中・入力中は待つ） */
 var hid=0;if(APP)D.addEventListener('visibilitychange',function(){if(D.visibilityState==='hidden'){hid=Date.now();return}if(!hid||Date.now()-hid<18e5)return;hid=0;var a=D.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(W.AK_CAMS&&W.AK_CAMS())return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(/^\d{8}[a-z]?$/.test(t)&&W.AKHOME.build&&t!==W.AKHOME.build&&!(W.AK_CAMS&&W.AK_CAMS()))location.reload()}).catch(function(){})});
-W.AKHOME={auth:auth,keep:keep,lost:lost,sheet:sheet,build:'',app:APP,on:function(){return!!me}};
+W.AKHOME={join:join,auth:auth,keep:keep,lost:lost,sheet:sheet,build:'',app:APP,on:function(){return!!me}};
 if(GUIDE)ready(guide);else ready(function(){if(!IOS)manifest();setTimeout(entry,0)});
 })();
 </script></head><body><header><span class="lf"><svg viewBox="0 0 40 50" aria-hidden="true"><path d="M20 3C30 10 37 19 36 29C35 39 28 44 20 44C12 44 5 39 4 29C3 19 10 10 20 3Z" fill="#E9B530"/><path d="M20 9V48" stroke="#9A7419" stroke-width="1.6" stroke-linecap="round"/><path d="M20 20L28.5 14.5M20 27L31 21.5M20 34L29.5 30M20 20L11.5 14.5M20 27L9 21.5M20 34L10.5 30" stroke="#C99A22" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg></span><div><small>Aspen<b>+</b></small><h1 id="tt">ホーム画面のアイコンの見本</h1></div></header>
@@ -124,4 +124,5 @@ if(GUIDE)ready(guide);else ready(function(){if(!IOS)manifest();setTimeout(entry,
 <section id="ap" hidden><h2>アイコンから開けました</h2><p>本物では、ここに参加の画面がそのまま出ます。LINEのログインは要りません。</p><p>いちど閉じて、もう一度アイコンから開いてみてください。何も聞かれずに、この画面になります。</p><p id="ti"></p></section></main>
 <div class="mk"><span class="lf"><svg viewBox="0 0 40 50" aria-hidden="true"><path d="M20 3C30 10 37 19 36 29C35 39 28 44 20 44C12 44 5 39 4 29C3 19 10 10 20 3Z" fill="#E9B530"/><path d="M20 9V48" stroke="#9A7419" stroke-width="1.6" stroke-linecap="round"/><path d="M20 20L28.5 14.5M20 27L31 21.5M20 34L29.5 30M20 20L11.5 14.5M20 27L9 21.5M20 34L10.5 30" stroke="#C99A22" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg></span>Aspen<b>+</b></div><script>(function(){var app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,i=localStorage.getItem('try_i')||'b';
 [].forEach.call(document.querySelectorAll('[data-i]'),function(b){b.setAttribute('aria-pressed',b.dataset.i===i);b.onclick=function(){location.replace('?i='+b.dataset.i)}});
+if(/v=join/.test(location.search)){AKHOME.join('このスマホのつなぎが切れています。もう一度つないでください。')}
 if(app){document.getElementById('mi').hidden=true;document.getElementById('tt').textContent='練習の参加（見本）';var H=AKHOME.auth();H&&H.then(function(){document.getElementById('ap').hidden=false;var n=+(localStorage.getItem('try_n')||0)+1;localStorage.setItem('try_n',n);document.getElementById('ti').textContent='アイコンから開いた回数: '+n+'回'})}})();</script></body></html>
