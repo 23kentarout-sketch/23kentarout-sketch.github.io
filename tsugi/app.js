@@ -843,8 +843,9 @@ async function gApi(op, a, quiet) {
   if (!j.ok) throw Error(j.error || 'うまくいきませんでした。もう一度押してください。'); if (j.ss) lsSet(GS(), j.ss); if (j.d) { G.d = j.d; G.me = j.me; G.st = 'ok'; G.err = ''; lsSet('tsugi-d-' + G.a, { d: j.d, me: j.me }); } return j;
 }
 const LIVEP = /^(before|mypage|ten|furi.*|mt.*|team|plan|during|coach|case-K.*|review-K.*)$/, busyIn = () => /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+addEventListener('online', () => { if (G.a && G.st === 'err' && G.err !== 'NEEDLOGIN') gBoot(); });
 async function gBoot() { G.st = G.d ? 'ok' : 'load'; $('#rl')?.classList.add('go');
-  try { if (G.a && !lsGet(GS()) && !inLine()) { const l = await lfInit(); if (!l.isLoggedIn()) throw Error('NEEDLOGIN'); } else if (G.a) lfInit().then(clean, () => {}); if (G.a && !lsGet(GS())) { await lfInit(); clean(); } await gApi('get'); } catch (e) { G.st = 'err'; G.err = e.message; }
+  try { if (G.a && !lsGet(GS()) && !inLine()) { const l = await lfInit(); if (!l.isLoggedIn()) throw Error('NEEDLOGIN'); } else if (G.a) lfInit().then(clean, () => {}); if (G.a && !lsGet(GS())) { await lfInit(); clean(); } await gApi('get'); } catch (e) { G.st = 'err'; G.err = /Failed to fetch|Load failed|NetworkError|network connection/i.test(e.message) ? `電波が弱いようです。${G.d ? '前に開いた時の中身を出しています。' : 'つながる所で、もう一度押してください。'}` : e.message; }
   $('#rl')?.classList.remove('go'); if (pendV) await doVote(); if (LIVEP.test(page()) && !busyIn() && !cam && !mE) render(true); else head(); if (G.st === 'ok') { netGet(1); pump(); } }
 // LINE から開いた時のアドレスを、このサイトの形に直す
 function clean() { if (!location.search && !boot) return; const p = page(); boot = ''; history.replaceState(null, '', location.pathname + '#' + p); }
@@ -953,7 +954,7 @@ V.eye = () => ({ h: `<div class="pg"><p><a href="#mypage">動画に戻る</a></p
 V.clock = () => ({ h: `<div class="pg"><p><a href="#mt">試合に戻る</a></p><h1>考える時間</h1>${AKCLOCK.html()}</div>`, on() { AKCLOCK.on($('#ckk'), { toast, ask: confirmBox, line: lineBtn }); } });
 // 石の控えとLSDの記録（rocks.js）
 V.rocks = () => ({ h: `<div class="pg"><p><a href="#mt">試合に戻る</a></p><h1>試合前の練習</h1>${AKROCK.html()}</div>`, on() { AKROCK.on($('#rkk'), { names: () => people().map(p => p.name), toast, ask: confirmBox, line: lineBtn }); } });
-V.guide = () => ({ h: `<div class="wrap nar"><p><a href="#during">つけっぱなし撮影に戻る</a></p><h1>スマホの置き方</h1>${cgHow()}<section class="cg"><h2>動画で分かること、分からないこと</h2>${seenT}</section></div>` });
+V.guide = () => ({ h: `<div class="wrap nar"><p><a href="#during">つけっぱなし撮影に戻る</a></p><h1>スマホの置き方</h1>${cgHow()}<section class="cg"><h2>電波が弱いリンクで使う</h2><p>Safari か Chrome で、いちど電波のある所で開いておきます。次からは、電波が無くても開けて、撮影もタイムも使えます。みんなに送るのは、つながってからで大丈夫です。</p></section><section class="cg"><h2>動画で分かること、分からないこと</h2>${seenT}</section></div>` });
 
 /* 全画面のカメラ（アキノブと同じ流れ: 線を決める → 撮影開始 → 石が通ったら、すぐ見返せる） */
 let fc = null, hs = 0, hp = [], pvN = 0, pvNo = 0, fcT, rpT; const pvKey = () => 'tsugi-hog' + (tkFar() ? 'f' : ''), pvGet = () => { const k = lsGet(pvKey()); if (k?.l) return k; const o = tkFar() ? tkS.lines : tl.linesA; return o ? { l: [...o.h, ...o.u] } : null; };
