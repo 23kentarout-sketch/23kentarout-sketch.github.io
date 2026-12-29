@@ -1,0 +1,44 @@
+/* 今日見る数字: 1つだけ決めて、1投ごとに大きく見る。「秒」は投げた直後（リプレイの上と声）、ほかの数字は動画の一覧に出す。
+   くらべる相手: 秒は自分で決めた目標。ほかは、○を付けた投球（4投から）、無ければ前の日までの投球（4投から）の真ん中。どちらも無い時は、くらべない。
+   記録は、このスマホの中だけ（tsugi-focus）。この行を index.html から外せば、前と同じ画面に戻る */
+window.AKFOC = (() => { 'use strict';
+const KEY = 'tsugi-focus', esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let raw = null, D = {}; const rd = () => { let r = null; try { r = localStorage.getItem(KEY); } catch { return D; } if (r !== raw) { raw = r; try { D = JSON.parse(r) || {}; } catch { D = {}; } } return D; }, save = () => { try { localStorage.setItem(KEY, raw = JSON.stringify(D)); } catch {} }, med = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+const cm = (v, a, b) => (v > 0 ? a : b) + Math.abs(Math.round(v)) + 'cm', r5 = v => Math.round(v / 5) * 5;
+// n 名前, v 値, f 書き方, u 単位, w これより小さい差は「同じくらい」, d 差の言い方, z くらべる相手がいらない（0 がまっすぐ）
+const F = {
+  s: { n: 'バック→ホグの秒', v: e => e.sp, f: v => v.toFixed(2), u: '秒', w: .05, d: d => `${Math.abs(d).toFixed(2)}秒${d > 0 ? '遅い' : '速い'}` },
+  h: { n: '頭の高さ', v: e => e.n?.h, f: v => String(Math.round(v)), u: 'cm', w: 3, d: d => `${Math.abs(Math.round(d))}cm${d > 0 ? '高い' : '低い'}` },
+  ff: { n: '前足の位置', v: e => e.n?.ff, f: v => Math.abs(v) < 1.5 ? '石の通り道' : cm(v, '内へ', '外へ'), u: '', w: 2.5, d: d => `${Math.abs(Math.round(d))}cm${d > 0 ? '内' : '外'}` },
+  dc: { n: '離した時の石の向き', v: e => e.n?.dc, f: v => Math.abs(v) < .3 ? 'まっすぐ' : `${v > 0 ? '外へ' : '内へ'}${Math.abs(v).toFixed(1)}度`, u: '', w: .3, z: 1, d: d => `${Math.abs(d).toFixed(1)}度${d > 0 ? '外' : '内'}` },
+  d: { n: '石のぶれ', v: e => e.n?.d, f: v => String(Math.max(2, Math.round(v))), u: 'cm', w: 2, d: d => `${Math.abs(Math.round(d))}cm${d > 0 ? '大きい' : '小さい'}` },
+  g: { n: '手を離した所（線まで）', v: e => e.n?.g, f: v => String(Math.max(0, r5(v))), u: 'cm', w: 15, d: d => `${Math.abs(r5(d))}cm${d > 0 ? '手前' : '線に近い'}` },
+  v: { n: '蹴り出しの速さ', v: e => e.n?.v ? e.n.v * 3.6 : null, f: v => v.toFixed(1), u: 'km/h', w: .4, d: d => `${Math.abs(d).toFixed(1)}km/h${d > 0 ? '速い' : '遅い'}` } };
+const cur = () => F[rd().k] ? D.k : '', tg = w => { const v = (rd().tg || {})[w]; return v >= 1 && v <= 9 ? v : null; }, setTg = (w, v) => { rd().tg = { ...D.tg }; if (v == null) delete D.tg[w]; else D.tg[w] = +Math.max(2, Math.min(6, v)).toFixed(2); save(); };
+const num = (k, e) => { const v = F[k].v(e); return Number.isFinite(v) ? v : null; }, dt = e => AKST.kind(e).dt;
+// L: 数字の控え全部。e: 見たい1投
+function goal(k, e, L) { const f = F[k]; if (k === 's') { const v = tg(e.w); return v && dt(e) !== 'take' ? { v, n: '目標' } : null; } if (f.z) return { v: 0, n: 'まっすぐ' }; const q = dt(e), d = AKST.day(e.t), P = L.filter(x => x.i !== e.i && x.w === e.w && dt(x) === q && num(k, x) != null), a = P.filter(x => AKST.ok(x) === 1), b = P.filter(x => AKST.day(x.t) < d); return a.length >= 4 ? { v: med(a.map(x => num(k, x))), n: '決まった時' } : b.length >= 4 ? { v: med(b.map(x => num(k, x))), n: 'いつも' } : null; }
+const look = (k, e, L) => { const v = num(k, e); if (v == null) return null; const f = F[k], g = goal(k, e, L), d = g ? v - g.v : 0, ok = g ? Math.abs(d) <= f.w + 1e-9 : null; return { v, g, d, ok, t: f.f(v) + f.u, s: !g ? '' : f.z ? '' : ok ? `${g.n}と同じくらい` : `${g.n}より${f.d(d)}` }; };
+
+/* ---- 撮影中: 目標の秒との差 ---- */
+const e0 = (t, w) => ({ i: '', t: t.t, w, sp: (t.f || 'back') === 'back' && t.sp || undefined }), hit = (t, w) => { const e = e0(t, w); return e.sp && tg(w) && dt(e) !== 'take' ? look('s', e, []) : null; };
+const cap = (el, t, w) => { if (!el) return; const x = t && hit(t, w), h = x ? `<span>目標 ${x.g.v.toFixed(2)}</span><b>${x.ok ? '目標どおり' : F.s.d(x.d)}</b>` : ''; if (el._h !== h) { el._h = h; el.innerHTML = h; el.className = 'foC' + (x ? x.ok ? ' ok' : ' ng' : ''); } };
+const speak = (t, w) => { const x = hit(t, w); return `${t.sp.toFixed(2)}秒${x ? '。' + (x.ok ? '目標どおり' : `${Math.abs(x.d).toFixed(2)}秒 ${x.d > 0 ? '遅い' : '速い'}`) : ''}`; };
+// 目標を決める所。人ごと。はじめの値は、その人の最近のドローの真ん中
+function setup(el, ps, L) { if (!el) return; const any = ps.some(p => tg(p)), op = el.querySelector('details')?.open; const first = w => { const v = L.filter(x => x.w === w && x.sp && dt(x) === 'draw').sort((a, b) => b.t - a.t).slice(0, 20).map(x => x.sp); return v.length ? +(Math.round(med(v) * 20) / 20).toFixed(2) : 4.1; };
+  el.innerHTML = `<details class="addE foD"${op ? ' open' : ''}><summary>目標の秒${any ? `：${ps.filter(tg).map(p => (ps.length > 1 ? esc(p) + ' ' : '') + tg(p).toFixed(2)).join('、')}` : ''}</summary><p class="small">決めておくと、投げた直後に「0.08秒遅い」のように差が大きく出ます。ドローの時だけ出ます。</p>${ps.map((p, i) => { const v = tg(p); return `<div class="foR"><span>${ps.length > 1 ? esc(p) : 'バック→ホグ'}</span>${v ? `<button type="button" data-fi="${i}" data-fd="-0.05" aria-label="${esc(p)}の目標を0.05秒速く">−</button><b>${v.toFixed(2)}<small>秒</small></b><button type="button" data-fi="${i}" data-fd="0.05" aria-label="${esc(p)}の目標を0.05秒遅く">＋</button><button type="button" class="x" data-fi="${i}" data-fd="x">なしに</button>` : `<button type="button" class="on" data-fi="${i}" data-fd="0">決める</button>`}</div>`; }).join('')}</details>`;
+  el.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { const p = ps[+b.dataset.fi], q = b.dataset.fd; setTg(p, q === 'x' ? null : q === '0' ? first(p) : tg(p) + +q); setup(el, ps, L); el.querySelector(`[data-fi="${b.dataset.fi}"][data-fd="${q === 'x' ? 0 : q === '0' ? '0.05' : q}"]`)?.focus(); }); }
+
+/* ---- 動画の一覧 ---- */
+const pickHtml = () => `<div class="foP"><label for="foK">今日見る数字</label><select id="foK"><option value="">なし</option>${Object.entries(F).map(([k, f]) => `<option value="${k}"${cur() === k ? ' selected' : ''}>${f.n}</option>`).join('')}</select></div><div id="foG"></div>`;
+const tile = (e, L, no) => { const k = cur(); if (!k || k === 's' && !tg(e.w)) return ''; const x = look(k, e, L); return x ? `<span class="foT${x.ok == null ? '' : x.ok ? ' ok' : ' ng'}"><b>${esc(k === 's' ? x.ok ? '目標どおり' : F.s.d(x.d) : x.t)}</b>${k !== 's' && x.s ? `<small>${esc(x.s)}</small>` : ''}</span>` : `<span class="foT no"><small>${k === 's' ? 'タイムなし' : esc(no)}</small></span>`; };
+// 1日ぶんを、投げた順にならべた図。人と、ドロー・テイクで分ける
+function days(L0, L) { const k = cur(); if (!k) return ''; const f = F[k], m = {}; for (const e of L0) { const v = num(k, e); if (v == null) continue; const q = dt(e), i = e.w + '\n' + q; (m[i] ||= { w: e.w, q, l: [] }).l.push({ e, v }); }
+  const G = Object.values(m).filter(g => g.l.length >= 2 && !(k === 's' && g.q === 'take')).sort((a, b) => b.l.length - a.l.length).slice(0, 8), one = new Set(G.map(g => g.w)).size < 2;
+  if (!G.length) return `<p class="small foN">${k === 's' ? 'タイムの付いた投球が2投からたまると、1日の動きが図で出ます。' : 'この数字が2投からたまると、1日の動きが図で出ます。数字は、撮り終わったあとに1本ずつ調べます。'}</p>`;
+  return G.map(g => { g.l.sort((a, b) => a.e.t - b.e.t); const go = goal(k, g.l.at(-1).e, L), V = g.l.map(x => x.v), lo = Math.min(...V, go ? go.v - f.w * 1.6 : 1e9), hi = Math.max(...V, go ? go.v + f.w * 1.6 : -1e9), sp = Math.max(hi - lo, f.w * 4), md = (hi + lo) / 2, W = 340, H = 104, y = v => 14 + (md + sp / 2 - v) / sp * (H - 34), n = g.l.length, x = i => n < 2 ? W / 2 : 14 + i * (W - 28) / (n - 1), inn = go ? g.l.filter(p => Math.abs(p.v - go.v) <= f.w + 1e-9).length : 0, a = V.slice(0, n >> 1), b = V.slice(-(n >> 1));
+    // 前半と後半: 真ん中の差が「同じくらい」の幅をこえた時だけ言う。4投ずつから
+    const mv = a.length >= 4 && Math.abs(med(b) - med(a)) > f.w ? `後半は、前半より${f.d(med(b) - med(a))}。` : '';
+    return `<figure class="foF"><figcaption><b>${one ? '' : esc(g.w) + '　'}${g.q ? { draw: 'ドロー', take: 'テイク' }[g.q] : ''} ${n}投</b>${go ? `<span>${f.z ? '帯はまっすぐ' : `帯は${go.n}（${f.f(go.v)}${f.u}）`}</span>` : ''}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.n)}を投げた順にならべた図">${go ? `<rect class="g" x="0" width="${W}" y="${y(go.v + f.w).toFixed(1)}" height="${(y(go.v - f.w) - y(go.v + f.w)).toFixed(1)}"/>` : ''}<path d="M${g.l.map((p, i) => `${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join('L')}"/>${g.l.map((p, i) => `<circle class="${go ? Math.abs(p.v - go.v) <= f.w + 1e-9 ? 'ok' : 'ng' : ''}" cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="5.5"/>`).join('')}<text x="4" y="${H - 3}">1投目</text><text x="${W - 4}" y="${H - 3}" text-anchor="end">${n}投目</text></svg><p>${go ? `${n}投のうち${inn}投が、${f.z ? 'ほぼまっすぐ' : go.n + 'と同じくらい'}。` : k === 's' ? '目標の秒は「つけっぱなし」で決められます。' : `${f.f(Math.min(...V))}〜${f.f(Math.max(...V))}${f.u}。「決まった」を4投に付けると、その時の数字とくらべられます。`}${mv}</p></figure>`; }).join(''); }
+const bind = (paint, again) => { const s = document.querySelector('#foK'); if (!s) return; s.onchange = () => { rd().k = s.value; save(); again(); document.querySelector('#foK')?.focus({ preventScroll: true }); }; paint(); };
+return { cap, speak, setup, pickHtml, tile, days, bind, cur, goal, look, tg, F, name: () => F[cur()]?.n || '' }; })();
