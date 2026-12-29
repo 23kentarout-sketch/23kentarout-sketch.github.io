@@ -51,6 +51,15 @@ async function run(url, rec, { onP, alive = () => true, sk = true, gate } = {}) 
   } finally { A.shut(v); A.free(...used); } }
 
 const ang = (a, b, c) => { const u = [a[0] - b[0], a[1] - b[1]], w = [c[0] - b[0], c[1] - b[1]]; return Math.acos(clamp((u[0] * w[0] + u[1] * w[1]) / (hyp(...u) * hyp(...w) || 1), -1, 1)) * 180 / Math.PI; };
+/* 撮る場所と体の数字（12/29 本人「動画分析は撮る位置によって数値が変わっちゃないかな、左からとるか右からとるかで変わっちゃうんかな」）
+   体の点は、石の通り道の上に立てた面へ写して計る。体は石の真上に無いので、カメラの場所が変わると、同じ形でも数字が動く（頭は左右で約5cm、肩のかたむきは約20cm）。
+   そこで、体の点ごとの「石の道からの横のずれ」のふつうの値 OFF（cm。投げる腕と反対の方が＋。12/25の本物の2投を立体に直して出した）を使い、いつもの場所 STD（ホグラインの1.54m先、投げる腕の側へ2.37m、高さ1.33m）から撮った時の数字に直す。STD から撮った投球の数字は、1つも変わらない */
+const STD = [7.94, 2.37, 1.33], OFF = { 0: 9, 11: 29, 12: -5, 13: 47, 14: -11, 15: 64, 16: -2, 23: 21, 24: 0, 25: 14, 26: 2, 27: 10, 28: 6, 31: 7, 32: 8 }, SW = { 0: 0, 11: 12, 12: 11, 13: 14, 14: 13, 15: 16, 16: 15, 23: 24, 24: 23, 25: 26, 26: 25, 27: 28, 28: 27, 31: 32, 32: 31 };
+const nside = (M, u, v, X, Y, k, R) => { const cy = R ? -STD[1] : STD[1], o = (R ? OFF[k] : -OFF[SW[k]]) / 100, [dx, h] = side(M, u, v, X, Y + o), t = (Y - cy) / (Y + o - cy); return [(STD[0] + t * (X + dx / 100 - STD[0]) - X) * 100, (STD[2] + t * (h / 100 - STD[2])) * 100]; };
+// 撮った場所: x ホグラインから先へcm、y センターラインから横へcm（投げる人の左が＋）、h 高さcm。c は 0 投げる腕の側（全部出せる）・1 反対の側（ひざ・ひじ・肩・前足は出さない）・2 真ん中に近すぎる、または低すぎる（体の数字は出さない）
+const kind3 = (y, h, L) => Math.abs(y) < 140 || h < 75 ? 2 : (y < 0) !== !!L ? 0 : 1, spot = (cam, L) => { if (!cam) return null; const x = Math.round((cam[1] - 6.401) * 100), y = Math.round(cam[2] * 100), h = Math.round(cam[3] * 100); return { x, y, h, c: kind3(y, h, L) }; };
+// 出せない数字を消す（まちがった数字を出すより、何も出さない）
+const hush = (fm, cam) => { const s = spot(cam, fm.hand === 'L'); if (!s || !fm.hand || !s.c) return s; fm.knee = fm.elb = null; if (s.c === 2) fm.head = fm.back = fm.sink = null; return s; };
 // 画面の点を、石の通り道の上に立てた面へ写す（横から見た形になる）。戻りは 石からの前後 cm, 高さ cm
 function side(M, u, v, X, Y) { const a = M[0][0] - u * M[2][0], b = M[0][2] - u * M[2][2], c = M[1][0] - v * M[2][0], d = M[1][2] - v * M[2][2], e = -((M[0][1] - u * M[2][1]) * Y + M[0][3] - u * M[2][3]), f = -((M[1][1] - v * M[2][1]) * Y + M[1][3] - v * M[2][3]), D = a * d - b * c; return [((e * d - b * f) / D - X) * 100, (a * f - e * c) / D * 100]; }
 function body(fm, S, M, cam, proj) {
@@ -58,7 +67,7 @@ function body(fm, S, M, cam, proj) {
   const near = S.filter(s => s.ms > -2600 && s.ms < -500), dist = (s, w) => { const q = proj(M, s.f.X / 100, s.f.Y / 100, .2), n = w === 16 ? [16, 18, 20, 22] : [15, 17, 19, 21], h = [0, 1].map(c => n.reduce((a, k) => a + s.l[k][c], 0) / 4), z = cam[0] / q[2]; return [(h[0] - q[0]) / z, (h[1] - q[1]) / z]; }; if (near.length < 8) { fm.no = 1; return; }
   const r = med(near.map(s => hyp(...dist(s, 16)))), l = med(near.map(s => hyp(...dist(s, 15)))), hand = r <= l ? 16 : 15; if (Math.min(r, l) > .3) { fm.no = 1; return; } fm.hand = hand === 16 ? 'R' : 'L'; if (Math.max(r, l) < .2) fm.mix = 1; /* ほかの人の体が混じっている */ const rt = hand === 16, sh = rt ? 12 : 11, el = rt ? 14 : 13, hp = rt ? 24 : 23, kn = rt ? 26 : 25, an = rt ? 28 : 27;
   // 前後3つの真ん中の値で、飛びを消す
-  const Q = S.map((s, i) => { const w = S.slice(Math.max(0, i - 1), i + 2); return { ms: s.ms, X: s.f.X, Y: s.f.Y, p: PTS.map(k => [0, 1].map(c => med(w.map(a => a.l[k][c] - (a.f.x - s.f.x) - (a.f.n - s.f.n) / 2)))) }; }), one = S.map(s => ({ ms: s.ms, z: PTS.map(k => side(M, s.l[k][0], s.l[k][1], s.f.X / 100, s.f.Y / 100)) }));
+  const Q = S.map((s, i) => { const w = S.slice(Math.max(0, i - 1), i + 2); return { ms: s.ms, X: s.f.X, Y: s.f.Y, p: PTS.map(k => [0, 1].map(c => med(w.map(a => a.l[k][c] - (a.f.x - s.f.x) - (a.f.n - s.f.n) / 2)))) }; }), one = S.map(s => ({ ms: s.ms, z: PTS.map(k => nside(M, s.l[k][0], s.l[k][1], s.f.X / 100, s.f.Y / 100, k, rt)) })); fm.nv = 1;
   // 手を離した時刻: 手と取っ手の間が、握っている時より5cm開いたままになる所
   const D = S.filter(s => s.ms > -1150 && s.ms <= 40).map(s => [s.ms, ...dist(s, hand)]), b = [1, 2].map(c => med(D.filter(d => d[0] < -600).map(d => d[c]))), gp = D.map(d => hyp(d[1] - b[0], d[2] - b[1])), gs = gp.map((_, i) => med(gp.slice(Math.max(0, i - 1), i + 2))); let i = gs.length - 1; if (gs[i] > .06) { while (i > 0 && gs[i - 1] > .05) i--; if (i > 0) { const f = clamp((.05 - gs[i - 1]) / Math.max(.001, gs[i] - gs[i - 1]), 0, 1); fm.rl = Math.round(D[i - 1][0] + (D[i][0] - D[i - 1][0]) * f); } }
   if (fm.rl != null && st1(fm, S)) fm.gap = Math.round(HOG - R - at(S.map(s => [s.ms, s.f.X, s.f.Y]), fm.rl)[0]);
@@ -66,6 +75,7 @@ function body(fm, S, M, cam, proj) {
     fm.head = Math.round(med(zs(0).map(z => z[1]))); fm.knee = Math.round(med(win.map(o => ang(o.z[IX[hp]], o.z[IX[kn]], o.z[IX[an]])))); fm.elb = Math.round(med(win.map(o => ang(o.z[IX[sh]], o.z[IX[el]], o.z[IX[hand]])))); fm.back = Math.round(med(win.map(o => { const s = [0, 1].map(c => (o.z[IX[11]][c] + o.z[IX[12]][c] - o.z[IX[23]][c] - o.z[IX[24]][c]) / 2); return Math.atan2(s[1], s[0]) * 180 / Math.PI; })));
     const hs = one.filter(o => o.ms > -3000 && o.ms < -300).map(o => o.z[0][1]), hm = hs.map((_, i) => med(hs.slice(Math.max(0, i - 2), i + 3))); if (hm.length > 8) fm.sink = Math.round(hm[0] - hm.at(-1));
     fm.sd = PTS.map((_, k) => [0, 1].map(c => Math.round(med(win.slice(-7).map(o => o.z[k][c]))))); }
+  hush(fm, cam);
   // 骨組みを動画に重ねる分（1000分のいくつかで残す）
   fm.sk = Q.filter((_, i) => S[i].ms < -1100 || i % 2 === 0).map(q => [q.ms, q.p.flatMap(p => [Math.round(p[0] / W * 1000), Math.round(p[1] / fm.H * 1000)])]); }
 const st1 = (fm, S) => S.length > 0;
@@ -74,5 +84,5 @@ const st1 = (fm, S) => S.length > 0;
 async function grip(u, f, alive = () => true) { const A = AKI, own = typeof u === 'string' || Array.isArray(u), v = own ? await A.open(u) : u; try { const q = await A.turnOf(v, f.pt.map(a => [f.th + a[0] / 1000, 1, a[1] / 100, a[2] / 100]), A.camM(f.cam, f.fm.H || 720), f.cam[0], f.th, alive); if (!alive()) return false; const b0 = q?.bt, b = b0 && b0.w ? b0 : null; if (own && b?.dt) for (const k of ['th', 'he', 'tb', 'k']) if (f[k] != null) f[k] = +(f[k] - b.dt).toFixed(3); // 石の時刻を、この動画に合わせ直す
   if (q && q.r) f.fm.tn = [q.r, Math.round(q.z * 1000), q.a, q.w]; f.fm.bt = b ? [b.t0, b.t1, b.a, b.w, Math.round(b.z * 100), Math.round(b.s * 100)] : null; f.fm.cc = b0?.cc?.length > 14 ? b0.cc.flat() : null; f.fm.ft = q?.foot?.ft || null; f.fm.fp = q?.foot?.fp || null; if (q?.foot?.top) f.top = q.foot.top; return true; } finally { if (own) A.shut(v); } }
 
-return { run, grip, stone, speeds, at, smooth, PH, PTS, IX, BONES, HOG };
+return { run, grip, stone, speeds, at, smooth, side, nside, spot, kind3, hush, PH, PTS, IX, BONES, HOG };
 })();
