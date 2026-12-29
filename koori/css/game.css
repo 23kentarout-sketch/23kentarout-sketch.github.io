@@ -30,9 +30,9 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 #hamr{font-size:12px;line-height:1.2;color:var(--sub);font-weight:700}
 #wp{position:relative;flex:0 0 100%;height:15px;background:var(--gold)}
 #wp i{position:absolute;left:0;top:0;bottom:0;width:50%;background:var(--red);border-right:2px solid #fff;transition:width .9s cubic-bezier(.2,.8,.2,1)}
-#wp p{position:absolute;top:0;font:700 12.5px/15px var(--nm);color:#fff}
+#wp p{position:absolute;top:0;font:700 12.5px/15px var(--nm);color:#fff;text-shadow:0 0 2px #7a1c12,0 0 2px #7a1c12,0 0 3px #7a1c12}
 #wt0{left:8px}
-#wp #wt1{right:8px;color:#241a02}
+#wp #wt1{right:8px;color:#241a02;text-shadow:none}
 #pips{flex:0 0 100%;display:flex;justify-content:space-between;padding:3px 9px 4px}
 #pips span{display:flex;gap:4px}
 #pips i{width:8px;height:8px;border-radius:50%;background:var(--red)}
@@ -79,7 +79,9 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 #panel.pill.up{left:calc(434px + var(--il));top:calc(8px + var(--it));width:auto;max-width:340px;right:auto}
 #panel.pill p{font-weight:900;font-size:15px;line-height:1.3;pointer-events:none}
 #panel.pill small{display:block;font-size:12.5px;color:var(--sub);font-weight:700}
-#panel.pill .alt{min-height:44px;width:100%;font-size:14px;margin-top:8px;padding:0 8px}
+
+#panel.pill.kick{top:auto;bottom:calc(8px + var(--ib));width:auto;padding:0;background:none;display:flex;align-items:center;gap:8px}
+#panel.pill.kick p{background:var(--pan);border-radius:16px;padding:7px 14px 8px}
 #note{z-index:2;position:absolute;left:calc(184px + var(--il));right:calc(172px + var(--ir));bottom:calc(8px + var(--ib));text-align:center;pointer-events:none}
 #note p{display:inline-block;background:rgba(251,250,247,.92);border-radius:12px;padding:4px 12px;font-size:12.5px;font-weight:700;line-height:1.4;color:#4b5188}
 #note .tips{display:flex;gap:6px;justify-content:center}
