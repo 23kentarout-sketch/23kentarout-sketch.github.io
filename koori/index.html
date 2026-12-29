@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja" data-app="1">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<title>こおりの一手</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/game.css">
+<meta name="description" content="日本と世界の50の会場で、投げて、掃いて、作戦が身につくカーリングゲーム。リンクを送れば友だちとも対戦できます。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#262b57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="こおりの一手">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="こおりの一手">
+<meta property="og:description" content="日本と世界の50の会場で、投げて、掃いて、作戦が身につくカーリングゲーム。リンクを送れば友だちとも対戦できます。">
+<meta property="og:image" content="https://23kentarout-sketch.github.io/koori/og.png">
+<meta property="og:url" content="https://23kentarout-sketch.github.io/koori/">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<canvas id="ice" aria-label="氷の上の様子"></canvas>
+<div id="vig" aria-hidden="true"></div>
+
+<header id="hud" hidden>
+  <button id="quit" class="ico" aria-label="やめる"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="bug">
+    <div class="tm"><canvas id="f0" width="112" height="112"></canvas><span id="n0"></span><b id="s0">0</b></div>
+    <div id="mid"><p id="endno"></p><p id="hamr"></p></div>
+    <div class="tm r"><b id="s1">0</b><span id="n1"></span><canvas id="f1" width="112" height="112"></canvas></div>
+    <div id="wp"><i></i><p id="wt0"></p><p id="wt1"></p></div>
+    <div id="pips" aria-hidden="true"></div>
+  </div>
+  <button id="snd" class="ico" aria-label="音"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path id="wave" d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg></button>
+</header>
+
+<p id="say" hidden></p>
+<div id="big" aria-hidden="true" hidden><b></b><small></small></div>
+<div id="xp" aria-hidden="true"></div>
+<p id="lk" hidden></p>
+<div id="ems" aria-hidden="true"></div>
+
+<aside id="side">
+  <section id="panel" hidden></section>
+</aside>
+<section id="sheet" hidden><div id="card" role="dialog" aria-modal="true"></div></section>
+
+<main id="home" hidden>
+  <div id="ttl"><h1>こおりの一手</h1><p id="lead">投げて、掃いて、作戦が身につく。</p></div>
+  <div id="lv"></div>
+  <nav id="menu"></nav>
+</main>
+
+<script src="js/sim.js"></script>
+<script src="js/nets.js"></script>
+<script src="js/think.js"></script>
+<script src="js/ice.js"></script>
+<script src="js/world.js"></script>
+<script src="js/team.js"></script>
+<script src="js/phys.js"></script>
+<script src="js/chara.js"></script>
+<script src="js/view.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/snd.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/net.js"></script>
+<script src="js/app.js"></script>
+<script src="js/keep.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+self.window=self;importScripts("sim.js","nets.js","think.js");self.onmessage=s=>{const{id:e,job:t,arg:i}=s.data;try{self.postMessage({id:e,ok:self.BRAIN.JOB[t](i)})}catch(s){self.postMessage({id:e,err:String(s&&s.message||s)})}};
