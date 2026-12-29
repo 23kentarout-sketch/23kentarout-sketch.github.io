@@ -23,6 +23,6 @@ async function image(o) {
   // 数字の札
   const y0 = ph + 206, wT = land ? W - 80 - side - 20 : W - 80, cw = (wT - 16) / 2; T.forEach((t, n) => { const tx = 40 + (n % 2) * (cw + 16), ty = y0 + Math.floor(n / 2) * 158; g.fillStyle = '#1e262d'; g.fillRect(tx, ty, cw, 146); g.fillStyle = '#a6b5c0'; fit(g, t.n, cw - 40, 26, 700); g.fillText(t.n, tx + 20, ty + 40); g.fillStyle = '#fff'; fit(g, t.t, cw - 40, 46, 900); g.fillText(t.t, tx + 20, ty + 92); if (t.s) { g.fillStyle = t.ok ? '#7fe0a8' : '#ffd98a'; fit(g, t.s, cw - 40, 24, 700); g.fillText(t.s, tx + 20, ty + 128); } });
   if (land) { const r = 130, hx = W - 40 - side / 2, hy = y0 + r; house(g, hx, hy, r, land); g.fillStyle = '#fff'; const s = '止まった場所'; g.textAlign = 'center'; g.font = `700 24px ${FF}`; g.fillStyle = '#a6b5c0'; g.fillText(s, hx, y0 + r * 2 + 28); g.fillStyle = '#fff'; fit(g, o.say, side, 26, 900); g.fillText(o.say, hx, y0 + r * 2 + 60); g.textAlign = 'left'; }
-  g.fillStyle = '#7d8d99'; g.font = `500 22px ${FF}`; g.fillText('つぎの1投　数字は、自分の投球どうしをくらべるための目安', 40, c.height - 22);
+  g.fillStyle = '#7d8d99'; g.font = `500 22px ${FF}`; g.fillText('ホグカメ　数字は、自分の投球どうしをくらべるための目安', 40, c.height - 22);
   return new Promise(ok => c.toBlob(ok, 'image/jpeg', .88)); }
 return { tiles, image, KS }; })();
