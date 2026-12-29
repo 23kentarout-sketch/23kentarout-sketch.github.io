@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="css/game.css">
-<meta name="description" content="日本と世界の50の会場で、投げて、掃いて、作戦が身につくカーリングゲーム。リンクを送れば友だちとも対戦できます。">
+<meta name="description" content="横画面で遊ぶカーリングゲーム。日本を出発して世界を一周、大会で優勝すると先へ進みます。リンクを送れば友だちとも対戦できます。">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#262b57">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,12 +21,13 @@
 <meta name="format-detection" content="telephone=no">
 <meta property="og:type" content="website">
 <meta property="og:title" content="こおりの一手">
-<meta property="og:description" content="日本と世界の50の会場で、投げて、掃いて、作戦が身につくカーリングゲーム。リンクを送れば友だちとも対戦できます。">
+<meta property="og:description" content="横画面で遊ぶカーリングゲーム。日本を出発して世界を一周、大会で優勝すると先へ進みます。リンクを送れば友だちとも対戦できます。">
 <meta property="og:image" content="https://23kentarout-sketch.github.io/koori/og.png">
 <meta property="og:url" content="https://23kentarout-sketch.github.io/koori/">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+<div id="app">
 <canvas id="ice" aria-label="氷の上の様子"></canvas>
 <div id="vig" aria-hidden="true"></div>
 
@@ -39,18 +40,18 @@
     <div id="wp"><i></i><p id="wt0"></p><p id="wt1"></p></div>
     <div id="pips" aria-hidden="true"></div>
   </div>
-  <button id="snd" class="ico" aria-label="音"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path id="wave" d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg></button>
 </header>
+<button id="snd" class="ico" aria-label="音" hidden><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path id="wave" d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg></button>
 
+<header id="tb" hidden></header>
 <p id="say" hidden></p>
 <div id="big" aria-hidden="true" hidden><b></b><small></small></div>
 <div id="xp" aria-hidden="true"></div>
 <p id="lk" hidden></p>
 <div id="ems" aria-hidden="true"></div>
 
-<aside id="side">
-  <section id="panel" hidden></section>
-</aside>
+<section id="note" hidden></section>
+<section id="panel" hidden></section>
 <section id="sheet" hidden><div id="card" role="dialog" aria-modal="true"></div></section>
 
 <main id="home" hidden>
@@ -58,6 +59,8 @@
   <div id="lv"></div>
   <nav id="menu"></nav>
 </main>
+<i id="sa" aria-hidden="true"></i>
+</div>
 
 <script src="js/sim.js"></script>
 <script src="js/nets.js"></script>
@@ -65,6 +68,7 @@
 <script src="js/ice.js"></script>
 <script src="js/world.js"></script>
 <script src="js/team.js"></script>
+<script src="js/globe.js"></script>
 <script src="js/phys.js"></script>
 <script src="js/chara.js"></script>
 <script src="js/view.js"></script>
