@@ -2,7 +2,7 @@
 :root{--bg:#dfe3f3;--pan:#fbfaf7;--pan2:#e6e9f7;--line:#d3d8ee;--tx:#262b57;--sub:#5d6394;--red:#d93a2b;--red2:#a32318;--gold:#f2b632;--ok:#2c8f9b;--nm:"Barlow Condensed","Zen Kaku Gothic New",sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#262b57;touch-action:none}
-body{color-scheme:light;color:var(--tx);font:500 15px/1.5 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","IPAGothic",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body{position:fixed;left:0;top:0;right:0;bottom:0;color-scheme:light;color:var(--tx);font:500 15px/1.5 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","IPAGothic",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
 p,h1,h2,ul{margin:0;padding:0}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
@@ -40,10 +40,9 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 #pips i.u{opacity:.22}
 
 
-#say{z-index:4;position:absolute;left:calc(432px + var(--il));right:calc(146px + var(--ir));top:calc(8px + var(--it));width:fit-content;max-width:330px;margin:0 auto;background:rgba(251,250,247,.97);border-radius:16px;padding:6px 16px;font-weight:700;font-size:14px;line-height:1.4;text-align:center;pointer-events:none}
+#say{z-index:4;position:absolute;left:calc(432px + var(--il));right:calc(10px + var(--ir));top:calc(8px + var(--it));width:fit-content;max-width:340px;margin:0 auto;background:rgba(251,250,247,.97);border-radius:16px;padding:6px 16px;font-weight:700;font-size:14px;line-height:1.4;text-align:center;pointer-events:none}
 #say b{font-weight:900}
 #say small{display:block;font-size:12.5px;color:var(--sub);font-weight:700}
-#say.w{right:calc(10px + var(--ir))}
 #say.ya{background:none;padding:0;font-size:32px;line-height:1.1;color:#fff;-webkit-text-stroke:7px #262b57;paint-order:stroke fill;left:0;right:0;max-width:none;top:78px}
 #say.ya small{font-size:15px;color:#fff;-webkit-text-stroke:5px #262b57;paint-order:stroke fill}
 #say.ya.go b{color:#ffd75a}
@@ -52,12 +51,13 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 #big b{display:block;font-weight:900;font-size:60px;line-height:1.05;color:#fff;-webkit-text-stroke:11px #262b57;paint-order:stroke fill}
 #big small{display:block;font-weight:900;font-size:19px;line-height:1.3;margin-top:4px;color:#fff;-webkit-text-stroke:6px #262b57;paint-order:stroke fill}
 #big.hot b{color:#ffd23f}
+#big.ice{background:none;padding:0;border-radius:0}
 #big.ice b{color:#a9e2ff}
 #big.turn{top:auto;bottom:64px}
 #big.turn b{font-size:34px;-webkit-text-stroke:8px #262b57}
 .cut #say{opacity:0}
 #big.bad b{color:#c9d3e2;font-size:42px}
-#xp{z-index:5;position:absolute;right:calc(18px + var(--ir));top:112px;text-align:right;font:700 24px/1.1 var(--nm);color:#ffd23f;-webkit-text-stroke:5px #262b57;paint-order:stroke fill;pointer-events:none}
+#xp{z-index:5;position:absolute;right:calc(18px + var(--ir));top:calc(126px + var(--it));text-align:right;font:700 24px/1.1 var(--nm);color:#ffd23f;-webkit-text-stroke:5px #262b57;paint-order:stroke fill;pointer-events:none}
 #xp small{font:900 13px/1.2 "Zen Kaku Gothic New",sans-serif}
 
 
@@ -76,6 +76,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 #panel.aim .alt{flex:none;min-height:42px;padding:0}
 #panel.pill{left:calc(186px + var(--il));top:calc(88px + var(--it));width:206px;padding:9px 14px 10px;border-radius:16px;pointer-events:none;text-align:left}
 #panel.pill button{pointer-events:auto}
+#panel.pill.up{left:calc(434px + var(--il));top:calc(8px + var(--it));width:auto;max-width:340px;right:auto}
 #panel.pill p{font-weight:900;font-size:15px;line-height:1.3;pointer-events:none}
 #panel.pill small{display:block;font-size:12.5px;color:var(--sub);font-weight:700}
 #panel.pill .alt{min-height:44px;width:100%;font-size:14px;margin-top:8px;padding:0 8px}
