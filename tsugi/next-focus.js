@@ -17,7 +17,7 @@ const F = {
 const cur = () => F[rd().k] ? D.k : '', tg = w => { const v = (rd().tg || {})[w]; return v >= 1 && v <= 9 ? v : null; }, setTg = (w, v) => { rd().tg = { ...D.tg }; if (v == null) delete D.tg[w]; else D.tg[w] = +Math.max(2, Math.min(6, v)).toFixed(2); save(); };
 const num = (k, e) => { const v = F[k].v(e); return Number.isFinite(v) ? v : null; }, dt = e => AKST.kind(e).dt;
 // L: 数字の控え全部。e: 見たい1投
-function goal(k, e, L) { const f = F[k]; if (k === 's') { const v = tg(e.w); return v && dt(e) !== 'take' ? { v, n: '目標' } : null; } if (f.z) return { v: 0, n: 'まっすぐ' }; const q = dt(e), d = AKST.day(e.t), P = L.filter(x => x.i !== e.i && x.w === e.w && dt(x) === q && num(k, x) != null), a = P.filter(x => AKST.ok(x) === 1), b = P.filter(x => AKST.day(x.t) < d); return a.length >= 4 ? { v: med(a.map(x => num(k, x))), n: '決まった時' } : b.length >= 4 ? { v: med(b.map(x => num(k, x))), n: 'いつも' } : null; }
+function goal(k, e, L) { const f = F[k]; if (k === 's') { const v = tg(e.w); return v && dt(e) !== 'take' ? { v, n: '目標' } : null; } if (f.z) return { v: 0, n: 'まっすぐ' }; const q = dt(e), d = AKST.day(e.t), P = L.filter(x => x.w === e.w && dt(x) === q && num(k, x) != null), a = P.filter(x => AKST.ok(x) === 1), b = P.filter(x => AKST.day(x.t) < d); return a.length >= 4 ? { v: med(a.map(x => num(k, x))), n: '決まった時' } : b.length >= 4 ? { v: med(b.map(x => num(k, x))), n: 'いつも' } : null; }
 const look = (k, e, L) => { const v = num(k, e); if (v == null) return null; const f = F[k], g = goal(k, e, L), d = g ? v - g.v : 0, ok = g ? Math.abs(d) <= f.w + 1e-9 : null; return { v, g, d, ok, t: f.f(v) + f.u, s: !g ? '' : f.z ? '' : ok ? `${g.n}と同じくらい` : `${g.n}より${f.d(d)}` }; };
 
 /* ---- 撮影中: 目標の秒との差 ---- */
