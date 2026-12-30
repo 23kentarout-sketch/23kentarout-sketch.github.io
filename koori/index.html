@@ -2,7 +2,7 @@
 <html lang="ja" data-app="1">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' wss://mqtt.eclipseprojects.io wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com wss://mqtt.eclipseprojects.io wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <title>こおりの一手</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,6 @@
 <meta name="description" content="横画面で遊ぶカーリングゲーム。日本を出発して世界を一周、大会で優勝すると先へ進みます。リンクを送れば友だちとも対戦できます。">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#262b57">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-32.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25,6 +24,7 @@
 <meta property="og:image" content="https://23kentarout-sketch.github.io/koori/og.png">
 <meta property="og:url" content="https://23kentarout-sketch.github.io/koori/">
 <meta name="twitter:card" content="summary_large_image">
+<script src="js/gate.js"></script>
 </head>
 <body>
 <div id="app">
@@ -56,11 +56,13 @@
 
 <main id="home" hidden>
   <div id="ttl"><h1>こおりの一手</h1><p id="lead">投げて、掃いて、作戦が身につく。</p></div>
+  <button id="ap" hidden><img src="icon-180.png" alt="" width="46" height="46"><span><b>ホーム画面に足す</b><small>アイコンからすぐ開ける</small></span></button>
   <div id="lv"></div>
   <nav id="menu"></nav>
 </main>
 <i id="sa" aria-hidden="true"></i>
 </div>
+<div id="gate" role="dialog" aria-modal="true" hidden></div>
 
 <script src="js/sim.js"></script>
 <script src="js/nets.js"></script>
