@@ -1,0 +1,144 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>通知の見本</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;background:#101a15;color:#eef3ee;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;padding:0 16px 40px;line-break:strict}header{display:flex;gap:12px;align-items:center;padding:18px 0;border-bottom:2px solid #1e5a3e;margin-bottom:8px}.lf svg{display:block;width:34px;height:42px}header small{font-weight:800;letter-spacing:.04em;color:#cfdacf}header small b,.mk b{color:#f2be36}h1{font-size:21px;line-height:1.4;margin:0}h2{font-size:18px;line-height:1.5;margin:24px 0 10px}p{margin:0 0 12px;color:#cfdacf}main{max-width:520px;margin:0 auto}.pk{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pk button{border:2px solid #2a3a30;border-radius:16px;background:#17241c;color:#eef3ee;font:inherit;padding:16px 10px;text-align:center;display:grid;justify-items:center;gap:6px;align-content:start}.pk button[aria-pressed=true]{border-color:#f2be36}.pk img{width:92px;height:92px;border-radius:21px}.pk span{font-size:14px;line-height:1.5;color:#b9c7bb}.mk{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:800;margin-top:28px;color:#cfdacf}.mk .lf svg{width:18px;height:23px}[hidden]{display:none!important}</style><script>localStorage.setItem('try2_home',JSON.stringify({k:'ak1.'+'0'.repeat(64),u:'m',n:'見本',at:1}));localStorage.removeItem('try2_push');localStorage.removeItem('ak_home_no');localStorage.removeItem('ak_push_no');
+var P=0;window.fetch=function(u,o){var b=JSON.parse(o.body),a=b.args[0]||{},r=[];if(b.op==='home_push'){if(a.act==='on')P='ntq';if(a.act==='off')P=0;if(a.act==='set')P=a.f;r={pub:'BAAA'+'A'.repeat(83),on:!!P,f:P||''}}if(b.op==='home_new')r={code:'MHNASPEB'};return new Promise(function(z){setTimeout(function(){z({json:function(){return Promise.resolve({ok:true,res:r})}})},200)})};
+Object.defineProperty(window,'Notification',{value:{permission:'granted'}});Object.defineProperty(window,'pushManager',{value:{subscribe:function(){return Promise.resolve({endpoint:'x',getKey:function(){return new ArrayBuffer(8)}})},getSubscription:function(){return Promise.resolve(null)}}});
+window.AKI_READY=function(){return Promise.resolve({tok:'mihon'})};</script><script>/* Aspen+ をホーム画面のアイコンから開く。
+   LINE の中: 今までどおり（ここは「ホーム画面に足す」の画面を出すだけ）
+   アイコンから: LINE で1回つないだ鍵で本人だと分かる。LINE のログインは要らない
+   ふつうのブラウザ: 1回だけ LINE でログインしたら、次からは鍵で開く
+   止め方: ak-flags.json の flags.home=false（足す入口だけ消える。つないだ人はそのまま使える）・flags.push=false（通知の入口だけ消える） */
+(function(){'use strict';
+var KEY='try2_home',DR='try2_d',N=navigator,UA=N.userAgent||'',D=document,W=window;
+var LINE=location.search.indexOf('line')>=0||/ Line\//i.test(UA)||/ LIFF/i.test(UA),IOS=true||/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&N.maxTouchPoints>1),AND=/Android/.test(UA);
+var APP=location.search.indexOf('line')<0||N.standalone===true||!!(W.matchMedia&&['standalone','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));
+var EXEC='mihon',ICON=new URL('b',location.href.replace(/[?#].*$/,'')).href,me=null,box=null,late=null;
+/* つなぐ時に写す、このスマホだけの控え。置き場の鍵や、だれでも同じ一覧は入れない */
+var PACK=/^(ak-sheet-memo-v1|ak-practice-v1|ak_cap_settings|ak-uq-settings-v1|ak-release-v2-settings-v1|ak_focus|ak_rp_rate|ak-cmp-sync|akinobu_lot_acct|tsugi-(menu|rock|lsd|clock|eye))$/;
+function get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function del(k){try{localStorage.removeItem(k)}catch(e){}}
+var q={};try{new URLSearchParams(location.search).forEach(function(v,k){q[k]=v})}catch(e){}
+var CODE=/^[2-9A-HJKMNP-Z]{8}$/.test(q.hc||'')?q.hc:'',GUIDE=q.hs==='1'&&!APP&&!LINE;
+me=get(KEY);if(!me||!/^ak1\.[0-9a-f]{64}$/.test(me.k||''))me=null;
+function post(op,a,tok){return fetch(EXEC,{method:'POST',body:JSON.stringify({kind:'liff',op:op,args:[a||{}],idToken:tok||''})}).then(function(r){return r.json()}).then(function(j){if(!j.ok){var e=new Error(j.error||'受け付けられませんでした');e.code=j.code;throw e}return j.res})}
+function rnd(){var b=new Uint8Array(32),s='';crypto.getRandomValues(b);for(var i=0;i<32;i++)s+=(b[i]+256).toString(16).slice(1);return'ak1.'+s}
+/* 番号と鍵を結ぶ。電波が切れても、同じ鍵で送り直せるように先に覚えておく */
+function use(code){var d=get(DR);if(!d||d.c!==code){d={c:code,k:rnd()};put(DR,d)}
+ return post('home_use',{code:code,key:d.k,label:IOS?(/iPad|Macintosh/.test(UA)?'iPad':'iPhone'):AND?'Android':'パソコン'}).then(function(r){
+  me={k:d.k,u:r.user,n:r.name,at:Date.now()};if(!put(KEY,me))throw new Error('このスマホに覚えられませんでした（プライベートモードだと使えません）');del(DR);
+  try{var p=r.pack&&JSON.parse(r.pack);if(p)Object.keys(p).forEach(function(k){if(PACK.test(k)&&localStorage.getItem(k)===null)localStorage.setItem(k,p[k])})}catch(e){}
+  try{if(N.storage&&N.storage.persist)N.storage.persist()}catch(e){}
+  return me})}
+function pack(){var o={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!PACK.test(k))continue;var v=localStorage.getItem(k);if(n+v.length>80000)continue;n+=v.length;o[k]=v}}catch(e){}return JSON.stringify(o)}
+/* LINE の部品のかわり。外のページは新しい画面、同じ所のページ（撮影など）はそのまま開く。LINE で送る物は共有の画面から */
+function open(u){var w=null;try{if(new URL(u,location.href).origin===location.origin&&APP){location.href=u;return}}catch(e){}w=W.open(u,'_blank');if(!w)location.href=u}
+function shim(){var o={_ak:1,isInClient:function(){return false},isLoggedIn:function(){return true},getIDToken:function(){return me&&me.k},getDecodedIDToken:function(){return null},closeWindow:function(){},
+  openWindow:function(x){var u=String(x&&x.url||''),m=/^https:\/\/line\.me\/R\/share\?text=(.*)$/.exec(u);
+   if(m&&N.share){var t='';try{t=decodeURIComponent(m[1])}catch(e){}if(t){N.share({text:t}).catch(function(e){if(e&&e.name!=='AbortError')open(u)});return}}open(u)}};
+ try{W.liff=o}catch(e){}if(W.liff!==o)try{Object.defineProperty(W,'liff',{value:o,configurable:true,writable:true})}catch(e){}}
+function done(){shim();return{tok:me.k,sub:me.u,name:me.n}}
+function clean(){try{var u=new URL(location.href);['hc','hs'].forEach(function(k){u.searchParams.delete(k)});history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}}
+/* 本人確認。null なら今までどおり LINE に任せる */
+function auth(){
+ if(LINE)return null;
+ if(GUIDE)return new Promise(function(){});          // 足し方の画面だけを出す
+ if(me)return Promise.resolve(done());
+ if(APP)return new Promise(function(ok){late=ok;ready(function(){CODE?tie(CODE):join()})});
+ return null}
+/* ふつうのブラウザで LINE にログインできたら、鍵にかえておく（次からログインが要らない） */
+function keep(a){if(LINE||me||!a||!a.tok||a.kept)return;a.kept=1;post('home_new',{},a.tok).then(function(r){return use(r.code)}).then(function(m){a.tok=m.k;shim()}).catch(function(){})}
+function lost(){if(LINE||!me)return;me=null;del(KEY);if(APP)ready(function(){join('このスマホのつなぎが切れています。もう一度つないでください。')})}
+function ready(f){if(D.body)f();else D.addEventListener('DOMContentLoaded',f)}
+
+/* ---- 画面 ---- */
+var SH=':host{all:initial;display:block;position:fixed;inset:0;z-index:2147483200;overflow:auto;-webkit-overflow-scrolling:touch;background:#101a15;color:#eef3ee;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-feature-settings:normal;text-align:left;line-break:strict}'+
+'*{box-sizing:border-box}.w{max-width:440px;min-height:100%;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}'+
+'.t{display:flex;align-items:center;gap:14px;margin:0 0 18px}.t img{width:60px;height:60px;border-radius:14px;flex:none}h2{margin:0;font-size:21px;line-height:1.4;font-weight:800;color:#fff;letter-spacing:0}p{margin:0 0 14px;color:#cfdacf}'+
+'.b{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:#f2be36;color:#1b1503;font-weight:800;font-size:17px;line-height:1.4;font-family:inherit;padding:12px 16px;margin:0 0 10px;text-align:center;text-decoration:none}.b[disabled]{opacity:.5}.b.s{background:#24352b;color:#eef3ee}'+
+'.x{border:0;background:none;color:#f2be36;font-weight:700;font-size:16px;line-height:1.4;font-family:inherit;min-height:44px;padding:0 4px;margin:0}'+
+'ol{list-style:none;margin:0 0 18px;padding:0;counter-reset:n}li{counter-increment:n;position:relative;padding:12px 0 12px 44px;border-bottom:1px solid #2a3a30;color:#eef3ee}ul{margin:0 0 14px;padding:0;list-style:none}ul li{padding:10px 0}ul li:before{content:none!important}label.d{cursor:pointer;color:#eef3ee}input[type=checkbox]{width:26px;height:26px;flex:none;margin:0;accent-color:#f2be36}li:before{content:counter(n);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;background:#1e5a3e;color:#fff;font-weight:800;line-height:30px;text-align:center}li b{color:#fff}li small,.m{display:block;font-size:14px;line-height:1.6;color:#a9b8ab}'+
+'svg.i{width:22px;height:22px;vertical-align:-5px;margin:0 3px}input{width:100%;height:56px;border:2px solid #3b5145;border-radius:12px;background:#16231c;color:#fff;font:700 24px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-align:center;text-transform:uppercase;margin:0 0 10px}.e{color:#ffb4a8;font-weight:700}.c{font:800 28px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#fff;margin:0 0 6px}.d{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #2a3a30;min-height:52px}';
+var CSS='#akHb{display:block;margin:18px auto 0;min-height:44px;border:1px solid currentColor;border-radius:22px;background:none;color:inherit;font-weight:700;font-size:14px;line-height:1.4;font-family:inherit;padding:8px 18px;opacity:.85}'+
+'#akHc{display:flex;align-items:center;gap:12px;margin:10px 0;padding:12px;border-radius:12px;background:#17301f;color:#eef3ee;text-align:left}#akHc img{width:44px;height:44px;border-radius:10px;flex:none}#akHc b{display:block;font-size:15px;line-height:1.5;color:#fff}#akHc small{display:block;font-size:13px;line-height:1.5;color:#b9c7bb}#akHc div{flex:1;min-width:0}#akHc button{border:0;background:none;color:#f2be36;font-weight:700;font-size:15px;line-height:1.4;font-family:inherit;min-height:44px;padding:0 10px 0 0}#akHc button+button{color:#b9c7bb}';
+var SHARE='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="#6cb6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="共有"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>',PLUS='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="#eef3ee" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function css(){if(!D.getElementById('akHs')){var s=D.createElement('style');s.id='akHs';s.textContent=CSS;D.head.appendChild(s)}}
+/* アプリの見た目の決まりとまざらないように、別の箱（shadow root）の中に描く */
+function show(h){if(!box){box=D.createElement('div');box.id='akH';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.attachShadow({mode:'open'});D.body.appendChild(box)}box.shadowRoot.innerHTML='<style>'+SH+'</style><div class="w">'+h+'</div>';box.scrollTop=0;return box}
+function hide(){if(box){box.remove();box=null}}
+function $(s){return box&&box.shadowRoot.querySelector(s)}
+function on(s,f){var e=$(s);if(e)e.onclick=f}
+function top(t){return'<div class="t"><img src="'+ICON+'-180.png" alt=""><h2>'+t+'</h2></div>'}
+function msg(e){return esc(/Failed to fetch|Load failed|NetworkError|JSON/i.test(String(e&&e.message||e))?'電波が届いていないようです。少し待って、もう一度押してください。':String(e&&e.message||e))}
+
+/* アイコンから初めて開いた時 */
+function tie(code){show(top('つないでいます…')+'<p>最初の1回だけです。</p>');
+ use(code).then(function(){clean();hide();if(late){var f=late;late=null;f(done())}else location.reload()},function(e){if(e&&e.code)join(e.message);else{show(top('つなげませんでした')+'<p class="e">'+msg(e)+'</p><button class="b" id="h1">もう一度</button>');on('#h1',function(){tie(code)})}})}
+function join(why){show(top('LINEと1回だけつなぎます')+(why?'<p class="e">'+esc(why)+'</p>':'')+'<ol><li>LINEでいつものAspen+を開く</li><li>いちばん下の<b>「ホーム画面に足す」</b>を押す</li><li>出てきた8文字の番号を、ここに入れる</li></ol><input id="h2" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="9" aria-label="つなぐ番号" placeholder="ABCD2345"><button class="b" id="h1">つなぐ</button><p class="m">つないだあとは、LINEのログインは要りません。</p>');
+ on('#h1',function(){var v=$('#h2').value.toUpperCase().replace(/[^0-9A-Z]/g,'');if(v.length!==8){$('#h2').focus();return}tie(v)})}
+
+/* LINE の中（と、つないだ人）: 足す画面 */
+function sheet(){show(top('ホーム画面に足す')+'<p>アイコンを押すだけでAspen+が開きます。LINEのログインは、これからも要りません。LINEからも今までどおり開けます。'+(IOS?'練習が取れた時などの通知も受け取れます。':'')+'</p><button class="b" id="h1" disabled>用意しています…</button><div id="h3"></div><div id="h4"></div><button class="x" id="h0">閉じる</button>');on('#h0',hide);
+ W.AKI_READY().then(function(a){return post('home_new',{pack:pack()},a.tok).then(function(r){if(!box||!$('#h1'))return;var u=location.origin+location.pathname+'?hs=1&hc='+r.code,b=$('#h1');b.disabled=false;b.textContent=LINE?(IOS?'Safariで続ける':AND?'Chromeで続ける':'ブラウザで続ける'):'足し方を見る';
+   b.onclick=function(){if(W.liff&&W.liff.openWindow&&LINE)W.liff.openWindow({url:u,external:true});else location.href=u};
+   $('#h3').innerHTML='<p class="m">番号を聞かれた時は、これを入れてください（24時間、1台だけ）。</p><p class="c">'+esc(r.code.slice(0,4)+' '+r.code.slice(4))+'</p>';
+   return post('home_list',{},a.tok).then(function(l){devs(l,a.tok)},function(){})})}).catch(function(e){if($('#h1')){$('#h1').textContent='用意できませんでした';$('#h3').innerHTML='<p class="e">'+msg(e)+'</p>'}})}
+function devs(l,tok){var h=$('#h4');if(!h||!l||!l.length)return;h.innerHTML='<p class="m" style="margin:18px 0 6px">つないだ端末</p>'+l.map(function(x){var d=new Date(x.m);return'<div class="d"><span>'+esc(x.l||'端末')+'<small class="m">'+(d.getMonth()+1)+'/'+d.getDate()+' につないだ</small></span><button class="x" data-id="'+esc(x.id)+'">外す</button></div>'}).join('');
+ [].forEach.call(h.querySelectorAll('[data-id]'),function(b){b.onclick=function(){if(!b._y){b._y=1;b.textContent='本当に外す';return}b.disabled=true;post('home_off',{id:b.getAttribute('data-id')},tok).then(function(n){h.innerHTML='';devs(n,tok)},function(e){b.disabled=false;b.textContent=String(e.message||e)})}})}
+
+/* Safari・Chrome で開いた時: 足し方 */
+var ask=null;W.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;if(GUIDE&&$('#h1'))inst()});
+function inst(){var b=$('#h1');b.style.display='';b.onclick=function(){if(!ask)return;ask.prompt();ask=null}}
+function guide(){
+ if(IOS){show(top('あと3つでホーム画面に出ます')+'<ol><li>画面の下か上の '+SHARE+' <b>共有</b>を押す<small>見つからない時は「…」を押すと、中にあります</small></li><li>'+PLUS+'<b>「ホーム画面に追加」</b>を押す<small>無い時は、下へ動かすか「その他」を押す</small></li><li>右上の<b>「追加」</b>を押す<small>「Webアプリとして開く」は、オンのままにします</small></li></ol><p>ホーム画面にできたアイコンから開いてください。最初の1回だけ、自動でつなぎます。</p>'+(CODE?'':'<p class="e">番号が付いていないので、LINEのAspen+の「ホーム画面に足す」からやり直してください。</p>'));return}
+ manifest();
+ var go=function(){show(top('ホーム画面に足します')+'<button class="b" id="h1" style="display:none">ホーム画面に足す</button><ol><li>右上の<b>「︙」</b>を押す</li><li><b>「ホーム画面に追加」</b>か<b>「アプリをインストール」</b>を押す</li><li><b>「追加」</b>か<b>「インストール」</b>を押す</li></ol><button class="b s" id="h2">このまま開く</button>');if(ask)inst();on('#h2',function(){location.href=location.pathname})};
+ if(me||!CODE){go();return}
+ show(top('つないでいます…'));use(CODE).then(go,function(e){show(top('つなげませんでした')+'<p class="e">'+msg(e)+'</p><button class="b" id="h1">もう一度</button>');on('#h1',guide)})}
+function manifest(){if(IOS||D.querySelector('link[rel=manifest]'))return;var b=location.origin+location.pathname,l=D.createElement('link');l.rel='manifest';
+ l.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify({id:b+'?app=1',name:'Aspen+',short_name:'Aspen+',lang:'ja',start_url:b+'?app=1',scope:b.replace(/[^\/]*$/,''),display:'standalone',background_color:'#14221B',theme_color:'#14221B',icons:[{src:ICON+'-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:ICON+'-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:ICON+'-mask.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]}));D.head.appendChild(l)}
+
+/* ---- 通知（アイコンから開いた時だけ。iPhone は iOS 18.4 から） ---- */
+var KIND=[['n','新しい練習と、取り消し'],['t','明日の練習（前の日の20時）'],['q','作戦の質問と答え']];
+function canPush(){return!!(APP&&me&&W.pushManager&&W.pushManager.subscribe)}
+function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function un64(b){var s='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function push(a){return post('home_push',a,me.k)}
+function subJ(x){return{e:x.endpoint,p:un64(x.getKey('p256dh')),a:un64(x.getKey('auth'))}}
+function notify(){show(top('通知')+'<div id="h5"><p>読み込んでいます…</p></div><button class="x" id="h0">閉じる</button>');on('#h0',hide);
+ if(!canPush()){$('#h5').innerHTML='<p>'+(IOS?'このiPhoneでは、まだ通知を使えません。iOSを新しくすると（18.4より後）使えるようになります。':'いまは、iPhoneのホーム画面のアイコンから開いた時だけ使えます。')+'</p>';return}
+ var H=$('#h5');push({}).then(function(r){if(box&&$('#h5')===H)draw(r,'')},function(e){if(H)H.innerHTML='<p class="e">'+msg(e)+'</p>'});
+ function draw(r,m){var ok=r.on&&(!W.Notification||Notification.permission==='granted');put('try2_push',ok?1:0);if(ok)badge();
+  H.innerHTML=(m?'<p class="'+(m.charAt(0)==='!'?'e':'')+'">'+esc(m.replace(/^!/,''))+'</p>':'')+(ok?'<p>このスマホに届きます。いらない物は切れます。</p>'+KIND.map(function(k){return'<label class="d"><span>'+k[1]+'</span><input type="checkbox" data-k="'+k[0]+'"'+(r.f.indexOf(k[0])>=0?' checked':'')+'></label>'}).join('')+'<div style="height:18px"></div><button class="b s" id="h6">試しに1つ送る</button><button class="x" id="h7">通知をやめる</button>'
+   :'<ul><li>練習が取れた時・取り消しになった時</li><li>明日の練習（前の日の20時）</li><li>作戦の質問と、その答え</li></ul><p>アイコンには、まだ返事をしていない練習の数が出ます。夜の10時半から朝の8時までは送りません。</p><button class="b" id="h6">通知を受け取る</button>');
+  if(!ok){on('#h6',function(){var b=$('#h6');b.disabled=true;
+    /* 許可の画面は、押した直後でないと出ない。先に subscribe を呼ぶ */
+    W.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(r.pub)}).then(function(x){return push({act:'on',sub:subJ(x)})}).then(function(q){var c=D.getElementById('akHc');if(c)c.remove();draw(q,'通知を始めました。')},
+     function(e){draw(r,'!'+(W.Notification&&Notification.permission==='denied'?'通知が許可されていません。iPhoneの「設定」の「通知」で、Aspen+をオンにしてください。':msg(e)))})});return}
+  [].forEach.call(H.querySelectorAll('[data-k]'),function(c){c.onchange=function(){var f=[].filter.call(H.querySelectorAll('[data-k]'),function(x){return x.checked}).map(function(x){return x.getAttribute('data-k')}).join('');push({act:'set',f:f}).then(function(q){r=q},function(e){c.checked=!c.checked;draw(r,'!'+msg(e))})}});
+  on('#h6',function(){var b=$('#h6');b.disabled=true;b.textContent='送っています…';push({act:'test'}).then(function(q){draw(q,'送りました。出ない時は、iPhoneの「設定」の「通知」でAspen+を見てください。')},function(e){draw(r,'!'+msg(e))})});
+  on('#h7',function(){$('#h7').disabled=true;push({act:'off'}).then(function(q){try{W.pushManager.getSubscription().then(function(x){if(x)x.unsubscribe()})}catch(e){}try{N.clearAppBadge&&N.clearAppBadge()}catch(e){}draw(q,'通知をやめました。')},function(e){draw(r,'!'+msg(e))})})}}
+/* アイコンの数字: まだ返事をしていない練習の数 */
+var bdN=-1;function badge(){try{if(!APP||!me||!N.setAppBadge||get('try2_push')!==1)return;var x=W.D;if(!x||!x.cards||!W.AKI_LOADED)return;var n=x.cards.filter(function(c){return!(x.votes[c.id]||{})[me.u]}).length;if(n===bdN)return;bdN=n;(n?N.setAppBadge(n):N.clearAppBadge()).catch(function(){})}catch(e){}}
+/* 送り先は iPhone の側で変わることがあるので、1日1回、登録し直す */
+function resub(){var t=get('ak_push_at')||0;if(!canPush()||get('try2_push')!==1||Date.now()-t<864e5)return;W.pushManager.getSubscription().then(function(x){if(!x){put('try2_push',0);return}return push({act:'on',sub:subJ(x)}).then(function(){put('ak_push_at',Date.now())})}).catch(function(){})}
+
+/* 入口: ロゴの下のボタンと、参加の画面の案内 */
+function card(h,sub,yes,f,no){var m=D.getElementById('main');if(!m||D.getElementById('akHc'))return;css();var c=D.createElement('div');c.id='akHc';c.innerHTML='<img src="'+ICON+'-180.png" alt=""><div><b>'+h+'</b><small>'+sub+'</small><button type="button">'+yes+'</button><button type="button">あとで</button></div>';m.insertBefore(c,m.firstChild);
+ var x=c.querySelectorAll('button');x[0].onclick=f;x[1].onclick=function(){put(no,Date.now());c.remove()}}
+function later(k,n){return Date.now()-(+get(k)||0)<864e5*n}
+function entry(){if(GUIDE||D.getElementById('akHb'))return;var fl=function(k){try{return!W.AK_FLAG||W.AK_FLAG(k)}catch(e){return true}};
+ var mk=D.querySelector('body>.mk');if(!mk)return;var bt=function(t,f){css();var b=D.createElement('button');b.id='akHb';b.type='button';b.textContent=t;b.onclick=f;mk.parentNode.insertBefore(b,mk.nextSibling)};
+ if(APP){if(!me||!fl('push'))return;bt('通知の設定',notify);resub();var br=D.getElementById('bar');if(br)new MutationObserver(badge).observe(br,{childList:true});
+  if(canPush()&&get('try2_push')!==1&&!later('ak_push_no',7))card('練習が取れたら知らせます','明日の練習や、作戦の質問も届きます','通知を受け取る',notify,'ak_push_no');return}
+ if(!fl('home'))return;bt('ホーム画面に足す',sheet);
+ /* 足した人には出さない。まだの人には、足すまで出す（「あとで」は1日。本人 12/30） */
+ if(!LINE||!(IOS||AND)||get('ak_home_ok')||later('ak_home_no',1))return;
+ W.AKI_READY().then(function(a){return post('home_list',{},a.tok)}).then(function(l){if((l||[]).some(function(x){return x.l&&x.l!=='パソコン'})){put('ak_home_ok',1);return}
+  card('ホーム画面のアイコンからも開けます',IOS?'練習が取れた時の通知も受け取れます':'LINEを開かなくても使えます','足す',sheet,'ak_home_no')}).catch(function(){})}
+
+/* アイコンから開いたままの時: 30分以上あけて戻ったら、新しい版を取りに行く（撮影中・入力中は待つ） */
+var hid=0;if(APP)D.addEventListener('visibilitychange',function(){if(D.visibilityState==='hidden'){hid=Date.now();return}if(!hid||Date.now()-hid<18e5)return;hid=0;var a=D.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(W.AK_CAMS&&W.AK_CAMS())return;
+ fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(/^\d{8}[a-z]?$/.test(t)&&W.AKHOME.build&&t!==W.AKHOME.build&&!(W.AK_CAMS&&W.AK_CAMS()))location.reload()}).catch(function(){})});
+W.AKHOME={auth:auth,keep:keep,lost:lost,sheet:sheet,notify:notify,build:'',app:APP,on:function(){return!!me}};
+if(GUIDE)ready(guide);else ready(function(){if(!IOS)manifest();setTimeout(entry,0)});
+})();</script></head><body><main id="main"><div id="bar"></div><p>通知の画面の見本です。本物の予約や出欠にはつながっていません。</p></main><div class="mk">Aspen<b>+</b></div></body></html>
