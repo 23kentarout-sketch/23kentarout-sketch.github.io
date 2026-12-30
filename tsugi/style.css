@@ -385,3 +385,4 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .mpE{margin-top:22px}.mpE:empty{display:none}.solo #nav a{flex:1 0 auto}.solo #nav a:first-child{margin-left:0}
 .gate #nav,.gate #foot button,.gate #foot a:not([href="#kiyaku"]):not([href="#policy"]){display:none}
 #rl:disabled{opacity:1}
+body:not(.dgu) a.mnA:is([href="#menu"],[href="#rocks"],[href="#clock"],[href="#eye"],[href="#pre"]){display:none}
