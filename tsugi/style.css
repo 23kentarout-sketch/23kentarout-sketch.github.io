@@ -380,3 +380,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .go3{background:var(--plate);border-radius:8px;padding:2px 16px}.go3 li:last-child{border-bottom:0}
 .oth{border:0;background:var(--plate);border-radius:8px;padding:0 16px}
 #foot{background:none}#foot b{color:#8794a0}
+/* 予約が無いアキノブ（12/30）: アキノブに無い物は、ひとりで使う画面では出さない（コードは残す。戻す時は、この行から外す） */
+.solo #kA,.solo #pnS,.solo #imB,.solo .work details{display:none}
+.mpE{margin-top:22px}.mpE:empty{display:none}.solo #nav a{flex:1 0 auto}.solo #nav a:first-child{margin-left:0}
+.gate #nav,.gate #foot button,.gate #foot a:not([href="#kiyaku"]):not([href="#policy"]){display:none}
+#rl:disabled{opacity:1}
