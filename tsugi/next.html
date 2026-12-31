@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><script>(function(){var f=function(m){var e=document.getElementById('nErrBox');if(!e){e=document.createElement('pre');e.id='nErrBox';e.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b00;color:#fff;font:12px monospace;margin:0;padding:6px;white-space:pre-wrap;max-height:30vh;overflow:auto';document.documentElement.append(e)}e.textContent+='ERR '+m+'\n'};addEventListener('error',function(e){f((e.message||'load '+(e.target&&(e.target.src||e.target.href)))+' '+(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||''))},true);addEventListener('unhandledrejection',function(e){f('promise '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason))});var c=console.error;console.error=function(){f('console '+[].join.call(arguments,' '));c.apply(console,arguments)}})()</script><script>/* 下見の画面から Google へ行った時だけ、下見へ戻す */if(/(^#|&)state=hk\./.test(location.hash)&&!/next\.html$/.test(location.pathname))try{if(sessionStorage.getItem('hkNx')){sessionStorage.removeItem('hkNx');location.replace('next.html'+location.hash)}}catch(e){}</script>
+<script>document.documentElement.className="m"+(new Date().getMonth()+1)</script><title>ホグカメ</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="ホグカメ">
+<meta property="og:description" content="スマホをシートの横に置いて、投げるだけ。石を離した所、石のぶれ、頭の高さ、秒が、1投ごとに出ます。無料。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://23kentarout-sketch.github.io/tsugi/">
+<meta property="og:image" content="https://23kentarout-sketch.github.io/tsugi/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="スマホをシートの横に置いて、投げるだけ。石を離した所、石のぶれ、頭の高さ、秒が、1投ごとに出ます。無料。">
+<link rel="icon" href="icon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="ホグカメ">
+<meta name="format-detection" content="telephone=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14304a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="season.css?v=714bd69d">
+<link rel="stylesheet" href="style.css?v=66dcb1e4">
+</head><body data-side="user">
+<header id="hd"><a href="#" id="lg" aria-label="はじめの画面"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#7b8791"/><circle cx="22" cy="22" r="18.6" fill="#c3ccd3"/><circle cx="22" cy="22" r="12.4" fill="#2b333a"/><circle cx="22" cy="22" r="10" fill="#f0bd38"/><rect x="18.6" y="5.5" width="6.8" height="19" rx="3.4" fill="#f0bd38" stroke="#8a6414" stroke-width="1.4"/></svg></a><div class="hdT"><p><span id="tnm">ホグカメ</span><span id="gnm"></span></p><div id="ttl" role="heading" aria-level="1"></div></div><button type="button" id="rl" aria-label="最新にする"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg><span>最新</span></button></header>
+<nav id="nav" aria-label="メニュー"></nav>
+<main id="app" tabindex="-1"></main>
+<footer id="foot"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="ask"><form method="dialog"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button value="no" class="ghost">やめる</button><button value="yes" class="cta" id="askY"></button></div></form></dialog>
+<script>if(/smp/.test(location.search)&&!localStorage.getItem('tsugi-ld')){var N={},L={},n=Date.now();for(var i=0;i<18;i++){var w=i%3?'試しA':'試しB',v=+(3.82+(i*7%18)*.022).toFixed(2);N['Z'+i]={i:'Z'+i,w:w,t:n-(18-i)*4e5,sp:v,u:n,n:{o:i%2?30:-30},c:i%5?{}:{ok:1,cu:n}};L['Z'+i]={p:[Math.round((i*37%90)-45),Math.round((v-4)*1500+(i*53%70)-35)],u:n}}localStorage.setItem('tsugi-nums',JSON.stringify(N));localStorage.setItem('tsugi-ld',JSON.stringify(L))}</script>
+<script>if(/tame/.test(location.search)){var K0='curling-tools-v1',o9={},c9={};try{o9=JSON.parse(localStorage.getItem(K0))||{};c9=JSON.parse(localStorage.getItem('tsugi-cloud'))||{}}catch(e){}c9['in']=1;o9.prof=o9.prof||{n:'けん',h:'R',at:1};o9.throws=o9.throws||[];localStorage.setItem(K0,JSON.stringify(o9));localStorage.setItem('tsugi-cloud',JSON.stringify(c9))}</script>
+<script>if(/tame/.test(location.search)&&!/"TS0"/.test(localStorage.getItem('curling-tools-v1')||'')){var K='curling-tools-v1',o={};try{o=JSON.parse(localStorage.getItem(K))||{}}catch(e){}var H=[],N={},n=Date.now(),C=[{kind:'sample',id:'me1',dur:12,tk:5.15,tb:5.75,th:9.95,he:9.89,sp:4.14,a:0,b:12},{kind:'sample',id:'me2',dur:12,tk:4.99,tb:5.70,th:9.89,he:9.84,sp:4.14,a:0,b:12}];for(var i=0;i<18;i++){var O=/tameold/.test(location.search),old=O||i<6,t=n-(old?2*864e5:0)-(18-i)*3e5,q={id:'TS'+i,t:t,day:new Date(t+324e5).toISOString().slice(0,10),who:'me',auto:1,sp:+(4.0+(i*5%12)*(O?.04:.025)).toFixed(2),f:'back',clip:C[i%2]};H.push(q);N[q.id]={i:q.id,w:'自分',t:t,sp:q.sp,u:n,c:i%4==1?{ok:1,cu:n}:undefined,n:{h:(old?60:i<12?61:66)+i%3,o:i%2?30:-30,ff:i%5-1,d:2+i%4,g:40+i%6*9,v:2.2+i%5*.05,dc:(i%5-2)*.3}}}o.prof=o.prof||{n:'けん',h:'R',at:1};localStorage.setItem('tsugi-cloud',JSON.stringify(Object.assign({},JSON.parse(localStorage.getItem("tsugi-cloud")||"{}"),{"in":1})));o.throws=(o.throws||[]).filter(function(x){return!x.demo}).concat(H);localStorage.setItem(K,JSON.stringify(o));var M={};try{M=JSON.parse(localStorage.getItem('tsugi-nums'))||{}}catch(e){}for(var k in N)M[k]=N[k];localStorage.setItem('tsugi-nums',JSON.stringify(M))}</script>
+<script>(function(){var q=new URLSearchParams(location.search);if(q.get('n'))window.AKNAME=q.get('n').slice(0,16);if(q.has('add'))window.AKSHOWADD=1;window.AKNODEL=1;if(q.has('cl'))window.AKGID='preview';if(q.has('new')){var M={};Storage.prototype.getItem=function(k){return k in M?M[k]:null};Storage.prototype.setItem=function(k,v){M[k]=String(v)};Storage.prototype.removeItem=function(k){delete M[k]}}if(q.has('cam')&&navigator.mediaDevices)navigator.mediaDevices.getUserMedia=async function(){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src='me1.mp4';await v.play();window._cv=v;return v.captureStream()}})()</script>
+<script src="data.js?v=d011272a"></script>
+<script src="aki.js?v=bd5c09ba"></script>
+<script src="hogprev.js?v=472872ca"></script>
+<script src="form.js?v=fcc79ee6"></script>
+<script src="wob.js?v=a1685af2"></script>
+<script src="stats.js?v=5fb44f31"></script>
+<script src="line.js?v=91874a52"></script>
+<script>window.AK_STONE="stone.js?v=e63023c0"</script><script>window.AK_GAME="game.js?v=292b1798"</script>
+<script src="menu.js?v=c41c035c"></script>
+<script src="rocks.js?v=f64d86bf"></script>
+<script src="clock.js?v=91f199f5"></script>
+<script>window.NSMP={src:"me1.mp4",tb:5.75,he:9.89}</script>
+<script src="eye.js?v=153b6f14"></script>
+<script src="land.js?v=814dceca"></script>
+<script src="focus.js?v=2bd1c16a"></script>
+<script src="day.js?v=bbaad7ae"></script>
+<script src="pen.js?v=8448f837"></script>
+<script src="card.js?v=8e865fe9"></script>
+<script src="keep.js?v=9068a222"></script>
+<script src="pre.js?v=84c7aa4e"></script>
+<script src="reel.js?v=daa5a5fa"></script>
+<script src="soroi.js?v=6faa0ca7"></script>
+<script>/* 動画は、ドライブに同じ物が届いたと確かめてからスマホから消す（cloud.js の same）。消す動きを止める時は window.AKNODEL=1 */window.AKGID="427287750487-ptstmdcthga2si4ggkfdbenkar8rcjba.apps.googleusercontent.com"</script>
+<script src="cloud.js?v=a722703b"></script>
+<script>if(/smp/.test(location.search)&&window.AKEYE){var o0=AKEYE.on;AKEYE.on=function(e,c){c.clips=function(){return[1,2,3,4].map(function(i){return{id:'s'+i,sp:4.14,a:NSMP.tb,b:NSMP.he}})};c.url=function(){return Promise.resolve(NSMP.src)};o0(e,c)}}</script>
+<script>if(/img/.test(location.search)&&window.AKSORO){var o3=AKSORO.image;AKSORO.image=function(){return o3.apply(this,arguments).then(function(b){var i=new Image();i.id='pvImg';i.src=URL.createObjectURL(b);i.style.cssText='display:block;width:100%';document.body.prepend(i);throw 0})}}if(/img/.test(location.search)&&window.AKDAY){var o1=AKDAY.image;AKDAY.image=function(){return o1.apply(this,arguments).then(function(b){var i=new Image();i.id='pvImg';i.src=URL.createObjectURL(b);i.style.cssText='display:block;width:100%;border:3px solid #ff0';document.body.prepend(i);return b})}}if(/img/.test(location.search)&&window.AKCARD){var o2=AKCARD.image;AKCARD.image=function(){return o2.apply(this,arguments).then(function(b){var i=new Image();i.id='pvImg';i.src=URL.createObjectURL(b);i.style.cssText='display:block;width:100%;border:3px solid #ff0';document.body.prepend(i);scrollTo(0,0);return b})}}</script>
+<script src="sb.js?v=499c2d96"></script>
+<script src="next-app.js?v=436b383a"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js?p=next.html').catch(function(){})})</script>
+<script>if(/swt/.test(location.search))setTimeout(async function(){var o=[];for(var k of await caches.keys())o.push(k+': '+(await (await caches.open(k)).keys()).length);var R=performance.getEntriesByType('resource').filter(function(e){return/\.(js|css)\?v=/.test(e.name)}),n=performance.getEntriesByType('navigation')[0];o.push('controller '+(navigator.serviceWorker.controller?navigator.serviceWorker.controller.scriptURL.split('/').pop():'なし'),'部品 '+R.length+' 控えから '+R.filter(function(e){return e.workerStart>0}).length+' ネットの量 '+R.reduce(function(a,e){return a+e.transferSize},0),'出るまで '+Math.round(n.domContentLoadedEventEnd)+'ms 全部 '+Math.round(n.loadEventEnd)+'ms');var p=document.createElement('pre');p.style.cssText='position:fixed;left:0;right:0;bottom:0;background:#036;color:#fff;margin:0;padding:8px;z-index:99';p.textContent=o.join('\n');document.body.append(p)},4000)</script><script>if(/crr/.test(location.search))setTimeout(function(){var L=Object.values(JSON.parse(localStorage.getItem('tsugi-nums')||'{}')),e=document.querySelector('#nxS');if(e)e.innerHTML=AKDAY.carryHtml(AKDAY.carry(L,function(i){return AKLAND.get(i)},[...new Set(L.map(function(x){return x.w}))],Date.now()+864e5))},1500)</script></body></html>
