@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "こおりの一手",
- "short_name": "こおりの一手",
+ "name": "一石",
+ "short_name": "一石",
  "description": "横画面で遊ぶカーリングゲーム。日本を出発して世界を一周、大会で優勝すると先へ進みます。リンクを送れば友だちとも対戦できます。",
  "lang": "ja",
  "dir": "ltr",
@@ -21,17 +21,17 @@
  ],
  "icons": [
   {
-   "src": "icon-192.png",
+   "src": "icon2-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon2-512.png",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "icon-mask.png",
+   "src": "icon2-mask.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
