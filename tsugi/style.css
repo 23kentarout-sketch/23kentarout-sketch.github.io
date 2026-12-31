@@ -386,3 +386,4 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .gate #nav,.gate #foot button,.gate #foot a:not([href="#kiyaku"]):not([href="#policy"]){display:none}
 #rl:disabled{opacity:1}
 body:not(.dgu) a.mnA:is([href="#menu"],[href="#rocks"],[href="#clock"],[href="#eye"],[href="#pre"]){display:none}
+.clF{line-height:1.7}.clF a{display:inline-block;padding:8px 0}
