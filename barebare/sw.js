@@ -1,0 +1,12 @@
+/* バレバレ星人: 電波が無くても開けるようにする。画面の中身はまとめて入れかえ、声は聞いた日の分から残す */
+'use strict';
+const V = 'a7bab0a34b', AV = 'f426da2f', L = {"app.js": "9f3bd5beb188", "chars.js": "6d5710a6002b", "data.js": "4d4f22d774f6", "gate.js": "c26eb95590b9", "icon-180.png": "bad4b8dcfb44", "icon-192.png": "5f8b064f9054", "icon-32.png": "7d523f320abc", "icon-512.png": "794b53265521", "icon-mask.png": "9c1380f609ed", "index.html": "8c41c5342806", "keep.js": "c097bb709ee8", "manifest.webmanifest": "1898f579fe0b", "out.js": "f02d833a30bc", "play.js": "151229a17b8f", "policy.html": "2a32e1ab7dda", "scenes.js": "22f20ab70296", "sound.js": "1d20bac578c0", "store.js": "41c79bc01700", "style.css": "9782d9121246", "ver.js": "8618a0b264cb", "world.js": "e3fb0557fcf0", "a/a0.js": "b8653f6c5cca"}, C = 'bare-' + V, S = 'bare-snd-' + AV, F = 'bare-font', B = new URL('./', location.href);
+const hex = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join('');
+self.addEventListener('install', e => e.waitUntil((async () => { const c = await caches.open(C); await Promise.all(Object.keys(L).map(async u => { const r = await fetch(new URL(u, B), { cache: 'reload' }); if (!r.ok || await hex(await r.clone().arrayBuffer()) !== L[u]) throw new Error('まだそろっていない ' + u); await c.put(new URL(u, B).href, r); })); await self.skipWaiting(); })()));
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (/^bare-/.test(k) && ![C, S, F].includes(k)) await caches.delete(k); await self.clients.claim(); })()));
+self.addEventListener('fetch', e => { const q = e.request; if (q.method !== 'GET') return; const u = new URL(q.url);
+  if (u.origin === B.origin && u.pathname.startsWith(B.pathname)) { const p = u.pathname.slice(B.pathname.length) || 'index.html';
+    if (L[p]) e.respondWith(caches.open(C).then(c => c.match(new URL(p, B).href)).then(r => r || fetch(q)).catch(() => fetch(q)));
+    else if (/^a\/a\d+\.js$/.test(p) && u.search === '?' + AV) e.respondWith((async () => { const c = await caches.open(S), h = await c.match(q.url); if (h) return h; const r = await fetch(q); if (r.ok) try { await c.put(q.url, r.clone()); } catch (x) {} return r; })());
+    return; }
+  if (u.origin === 'https://fonts.googleapis.com' || u.origin === 'https://fonts.gstatic.com') e.respondWith((async () => { const c = await caches.open(F), h = await c.match(q.url); if (h) return h; const r = await fetch(q); if (r.ok && r.type === 'cors') await c.put(q.url, r.clone()); return r; })()); });
