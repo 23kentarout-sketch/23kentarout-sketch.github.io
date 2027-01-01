@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja" data-app="1">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ぶっとび商店</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ff3d2e">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="description" content="変な客が来る駄菓子屋のゲーム。札を左右にはじいて客をぶっとばすと、日商簿記3級の仕訳、帳簿、決算書が身につきます。">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="ぶっとび商店">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ぶっとび商店">
+<meta property="og:description" content="変な客が来る駄菓子屋のゲーム。札を左右にはじいて客をぶっとばすと、日商簿記3級の仕訳、帳簿、決算書が身につきます。">
+<meta property="og:image" content="https://23kentarout-sketch.github.io/boki/og.png">
+<meta property="og:url" content="https://23kentarout-sketch.github.io/boki/">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main id="ui">
+  <header id="hud">
+    <div id="day">1日目</div>
+    <div id="goal"><i id="gfill"></i><span id="gtext"></span></div>
+    <button id="pause" aria-label="とめる"><i></i><i></i></button>
+  </header>
+  <div id="clock"><i id="cfill"></i></div>
+  <section id="bub" hidden><b id="tag" hidden></b><span id="pip"></span><p id="txt"></p><div id="doc"></div><button id="hintb" hidden>ヒント</button></section>
+  <section id="paper" hidden></section>
+  <div id="gap"></div>
+  <p id="why" role="status"></p>
+  <div id="rule" hidden><span class="l">左が家<b>資産 費用</b></span><i>ふえたら家<br>へったら反対</i><span class="r">右が家<b>負債 純資産 収益</b></span></div>
+  <section id="hand"></section>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<section id="over" hidden></section>
+<div id="ban" aria-hidden="true"></div>
+<script src="gate.js"></script>
+<script src="accounts.js"></script>
+<script src="events.js"></script>
+<script src="books.js"></script>
+<script src="lesson.js"></script>
+<script src="sound.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+<script src="keep.js"></script>
+</body>
+</html>
