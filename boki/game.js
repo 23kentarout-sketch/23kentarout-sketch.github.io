@@ -383,7 +383,7 @@ const packN = () => PACKS.filter(p => !p.w || p.w === SV.when), savedN = () => c
 function progBox() { const P = packN(), d = P.filter(p => SV.done.includes(p.i)).length, s1 = selfN(), b = el('div', null, 'box'); b.innerHTML = `<p class="row"><span>クリアした日</span><b>${d}<small>／${P.length}日</small></b></p><div class="dots">${P.map((p, i) => `<i class="${SV.done.includes(p.i) ? 'on' : i === d ? 'now' : ''}"></i>`).join('')}</div><p class="row"><span>自力で解ける取引</span><b>${s1}<small>／${total()}</small></b></p><p class="row"><span>今の位</span><b>${RANKS[SV.rk][1]}</b></p><p class="note">${savedN()}</p>`; return b; }
 function home() {
   G = null; paused = false; clearUp(); const o = $('over'), p = nextPack(), c = curOf(p), day = SV.done.length + 1; S0.shop = Math.min(7, 1 + Math.floor((day - 1) / 4)); $('day').textContent = `${day}日目`; $('goal').className = ''; $('gfill').style.width = 0; $('gtext').textContent = ''; $('cfill').style.transform = 'scaleX(0)'; o.hidden = false; o.innerHTML = ''; o.append(el('h1', 'ぶっとび商店'));
-  const a = el('button', null, 'big two2'); a.id = 'again'; a.append(el('b', c ? `${day}日目の つづきから` : `${day}日目を はじめる`), el('small', c ? `${p.t}　客 ${c.cnt}／${c.N}人まで` : p.t)); a.onclick = () => { SND.init(); SND.pick(); cont(); }; o.append(a); const rb = rvBtn(() => revMenu(home)); if (rb) o.append(rb); if (OUT) o.append(...outBox()); o.append(progBox()); if (!OUT) o.append(moveBox()); o.append(examBox()); o.scrollTop = 0;
+  const a = el('button', null, 'big two2'); a.id = 'again'; a.append(el('b', c ? `${day}日目の つづきから` : `${day}日目を はじめる`), el('small', c ? `${p.t}　客 ${c.cnt}／${c.N}人まで` : p.t)); a.onclick = () => { SND.init(); SND.pick(); cont(); }; o.append(a); const rb = rvBtn(() => revMenu(home)); if (rb) o.append(rb); o.append(...(OUT ? outBox() : [moveBox()]), progBox(), examBox()); o.scrollTop = 0;
 }
 /* 記録を読んでいる間 */
 function waitBox(go, t) { const o = $('over'); o.hidden = false; o.innerHTML = ''; o.append(el('h1', 'ぶっとび商店')); const b = el('div', null, 'box'); b.append(el('p', t || '前の続きを読みこみ中…')); o.append(b); setTimeout(() => { if (!b.isConnected) return; const a = el('button', '待たずに はじめる', 'sub'); a.onclick = () => { SND.init(); go(); }; o.append(a); }, 9000); }
@@ -392,7 +392,7 @@ function waitBox(go, t) { const o = $('over'); o.hidden = false; o.innerHTML = '
 const HERE = 'https://23kentarout-sketch.github.io/boki/', slim = () => { const o = JSON.parse(JSON.stringify(SV)); o.cur = ''; return o; };
 const pack = async () => { let k = await GT.enc(SV); if (k.length > 6500) k = await GT.enc(slim()); return k; };
 /* 今のページ（Claudeの中）から、記録ごと外のページへ移る入口 */
-function moveBox() { const w = el('div', null, 'box'); w.append(el('p', 'ホーム画面のアイコンで遊ぶ')); const a = el('a', '記録ごと、外のページへ移る', 'sub lnk'); a.target = '_blank'; a.rel = 'noopener'; a.href = HERE; if (GT.enc) pack().then(k => { a.href = HERE + '?k=' + k; }, () => { }); w.append(a); return w; }
+function moveBox() { const w = el('div', null, 'box'); w.append(el('p', 'ホーム画面のアイコンで遊ぶ')); const a = el('a', '記録ごと、外のページへ移る', 'sub lnk'); a.target = '_blank'; a.rel = 'noopener'; a.href = HERE; if (GT.enc) pack().then(k => { a.href = HERE + '?k=' + k; }, () => { }); w.append(a, el('p', '移ったあとは、アイコンの方で遊んでね', 'note')); return w; }
 function outBox() {
   const r = []; if (gmsg) { r.push(el('p', gmsg, 'gmsg')); gmsg = ''; } const w = el('div', null, 'box');
   if (!GT.alone() && !SV.app) { const b = el('button', null, 'big two2 ylw'); b.append(el('b', 'ホーム画面に足す'), el('small', 'アイコンから、すぐ開ける')); b.onclick = () => { SND.init(); SND.key(); guide(); }; r.push(b); }
