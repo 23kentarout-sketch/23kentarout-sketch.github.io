@@ -188,3 +188,6 @@ tr[data-k]{cursor:pointer}
 .bk.sm{padding:0 4px;gap:2px;font-size:11px}.bk.sm u{font-size:10.5px;letter-spacing:-.5px}.bk.sm s{overflow:hidden;text-overflow:clip;min-width:0}.mi{font-style:normal;margin-right:2px}td:has(.mi){white-space:nowrap}
 #hand.aim.t2{grid-template-columns:1fr 1fr}#hand.aim.t2 .az b,#hand.aim.tri .az b:only-child{font-size:19px}
 #bub.say #txt,#why,.fc small,.az small,.gw span{word-break:keep-all;overflow-wrap:anywhere}
+.mem{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;align-items:baseline;font-size:13px;line-height:1.35;word-break:normal}.mem>b{grid-column:1/-1;text-align:center;font-size:16px!important;margin-bottom:2px}.mem i{font:800 11px/1.3 var(--b);font-style:normal;opacity:.75;white-space:nowrap}.mem u{text-decoration:none;font-weight:800}
+.bk.now{outline:4px solid #ff4fa0;outline-offset:-2px;z-index:3;animation:now .7s infinite alternate}@keyframes now{to{outline-color:#ffc400}}
+.tb h3{font-family:var(--b);font-weight:800}.ws td{white-space:pre-line}
