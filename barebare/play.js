@@ -106,7 +106,7 @@ window.enc_g = async (it, o) => {
   $('vis').innerHTML = mkV('a', it.sp, it.i + d, 0, gold); const v = vEl('a');
   const words = s => s.trim().split(/\s+/).filter(Boolean).map(w => `<span class="t">${esc(w)}</span>`).join(' '), fake = it.x[0];
   const body = blank ? `${words(it.a)} <span class="gap"></span> ${words(it.b)}` : `${words(it.a)} <span class="t" data-f="1">${esc(real ? it.w : fake)}</span>${/^[.,?!]/.test(it.b) ? `<span>${esc(it.b[0])}</span> ${words(it.b.slice(1))}` : ' ' + words(it.b)}`;
-  const mix2 = !tut && !blank && (real || d > 2); if (mix2) await how('N', `<h2>きょうから、本物の人間もまざる</h2><p class="ja">おかしい語があれば、それをタップ。<br><b>どこもおかしくなければ「人間だ」をおす。</b></p>`);
+  const mix2 = !tut && !blank && !o.plain && (real || d > 2); if (mix2) await how('N', `<h2>きょうから、本物の人間もまざる</h2><p class="ja">おかしい語があれば、それをタップ。<br><b>どこもおかしくなければ「人間だ」をおす。</b></p>`);
   panel(`<div class="paper"><h3><span>入国書類</span></h3><p class="sent ${blank ? 'view' : ''}" id="sn">${body}</p></div><div id="act">${blank ? mission('空いた所に入る語は どれ？', '字がかすれている。正しい語で、つかまえろ') : mission(`${tut ? '日本語' : '英語'}がおかしい1語を タップ`, mix2 ? 'どこもおかしくなければ「人間だ」' : '')}</div><div class="row" id="low">${!mix2 ? '' : '<button class="btn small" data-real="1">おかしい所は無い。人間だ</button>'}${tut ? '' : '<button class="btn small" data-h="1">日本語を見る</button>'}</div>`);
   let miss = 0, hint = 0; const P = $('panel');
   const showJa = () => { if (!hint) { hint = 1; const b = P.querySelector('[data-h]'); b && (b.outerHTML = ''); $('act').insertAdjacentHTML('beforebegin', `<p class="ja">${it.j}</p>`); } };

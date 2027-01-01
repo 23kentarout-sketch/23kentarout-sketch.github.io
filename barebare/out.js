@@ -4,7 +4,7 @@ const GT = window.GATE || {}, OUT = !!GT.on, GREADY = 1, HERE = 'https://23kenta
 let gmsg = '', ask0 = null;
 const q = h => { const d = document.createElement('div'); d.innerHTML = h; return d; };
 const had = o => o && o.it && Object.keys(o.it).length > 0;
-const better = o => had(o) && o.v === 1 && (!had(S) || o.day > S.day || (o.day === S.day && Object.keys(o.it).length > Object.keys(S.it).length));
+const better = o => had(o) && o.v === 1 && (!had(S) || o.day > S.day || (o.day === S.day && (o.st || 0) > (S.st || 0) && Object.keys(o.it).length >= Object.keys(S.it).length) || (o.day === S.day && Object.keys(o.it).length > Object.keys(S.it).length));
 const keep = o => { S = Object.assign({}, S, o); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const pack = async () => { let k = await GT.enc(S); if (k.length > 6500) { const o = JSON.parse(JSON.stringify(S)); o.cur = o.rev = null; k = await GT.enc(o); } return k; };
 const sendG = async () => { await GT.write(S); S.gd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -33,7 +33,7 @@ window.outNote = OUT ? `<p class="ja" style="font-size:13px"><a href="policy.htm
 if (OUT) {
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask0 = e; }); addEventListener('appinstalled', () => { ask0 = null; S.app = 1; save(); if (!window.PLAYING) home(); });
   // 電波が無くても遊べるように、きょうから3日分の声を先に取っておく
-  const pre = () => { if (navigator.connection && navigator.connection.saveData) return; for (let d = Math.min(50, S.day); d <= Math.min(50, S.day + 2); d++) fetch(`a/a${d}.js${window.VER || ''}`).catch(() => {}); }; ready.then(() => setTimeout(pre, 4000));
+  const pre = () => { if (navigator.connection && navigator.connection.saveData) return; const st = Math.min(80, S.st || 31); for (const d of new Set([st, st + 1, st + 2, ...(st < 41 ? [41] : []), ...(st < 51 ? [51] : [])])) if (d < 81) fetch(`a/a${d}.js${window.VER || ''}`).catch(() => {}); }; ready.then(() => setTimeout(pre, 4000));
 }
 home();
 })();
