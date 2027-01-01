@@ -19,7 +19,7 @@ const push = now => { if (!cloud) return; if (cBusy || !now && Date.now() - cT <
 const save = now => { SV.upd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) { } push(now); };
 const better = o => o && o.v === 2 && Array.isArray(o.done) && (o.done.length > SV.done.length || o.done.length === SV.done.length && o.plays > SV.plays);
 /* 外のページの時: アドレスに付いた記録と、Google から戻った時 */
-const GT = window.GATE || {}, OUT = !!GT.on, GREADY = 0; let gmsg = '';
+const GT = window.GATE || {}, OUT = !!GT.on, GREADY = 1; let gmsg = '';
 const local = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) { } };
 async function sendG() { await GT.write(SV); SV.gd = Date.now(); local(); }
 const autoG = () => { if (OUT && GT.live()) sendG().catch(() => { }); };
