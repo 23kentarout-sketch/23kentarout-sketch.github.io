@@ -77,7 +77,7 @@ const STAGE = (() => {
   const st = { day: 1, sky: 0, fever: 0, fv: 0, shake: 0, tilt: 0, vt: 0, tgt: 0, squash: 0, vs: 0, jump: 0, vj: 0, mood: 0, moodT: 0, strain: 0, cust: null, line: [], fly: [], blocks: [], parts: [], pops: [], bon: [], combo: 0, grow: 0, theme: '', shop: 1, shopS: 1, night: 0, lean: 0, dark: 0, px: 195, py: 500, flash: 0, slow: 0 };
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const init = (a, b) => { cv = a; fx = b; c = a.getContext('2d'); f = b.getContext('2d'); size(); };
-  const size = () => { W = innerWidth; H = innerHeight; k1 = clamp((H - 420) / 240, .72, 1); D = Math.min(2, devicePixelRatio || 1); BH = Math.round(40 * Math.max(.82, k1)); for (const k of [cv, fx]) { k.width = Math.round(W * D); k.height = Math.round(H * D); } };
+  const size = () => { W = innerWidth; H = window.VH || innerHeight; k1 = clamp((H - 420) / 240, .72, 1); D = Math.min(2, devicePixelRatio || 1); BH = Math.round(40 * Math.max(.82, k1)); for (const k of [cv, fx]) { k.width = Math.round(W * D); k.height = Math.round(H * D); } };
   const plankY = () => ground - 86 * k1 + st.jump;
   const BW = () => Math.min(150, W * .5 - 48); let BH = 40;
   const pt = side => ({ x: W / 2 + (side === 'd' ? -1 : 1) * (44 + BW() / 2), y: plankY() - 6 - BH / 2 });
