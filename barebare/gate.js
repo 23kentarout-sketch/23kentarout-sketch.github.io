@@ -30,3 +30,11 @@ async function enc(o) { const u = new TextEncoder().encode(JSON.stringify(o)); t
 async function dec(s) { let u = un(s.slice(1)); if (s[0] === 'z') u = await pipe(u, DecompressionStream); return JSON.parse(new TextDecoder().decode(u)); }
 const api = { q0: L.search, on, ios, and, line, inapp, alone, live, go, read, write, wipe, enc, dec, clean, get k() { return k; }, get n() { return n; }, get home() { return home; }, take: () => { const c = came; came = null; return c; }, open: u => { L.href = u; }, _t: { set: t => { tk = t; } } };
 return api; })();
+
+// iPhoneのアイコンから開いた時: 画面の高さが時計の帯の分だけ短く伝わる（下に帯があまる）のと、帯のすぐ下がぼやけるのをよける
+(() => {
+const fit = () => { const D = document.documentElement, b = document.createElement('i'); b.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top)'; document.body.append(b); const s = parseFloat(getComputedStyle(b).paddingTop) || 0; b.remove();
+  const a = navigator.standalone === true && s > 0, f = innerHeight > innerWidth ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), d = f - innerHeight, h = a && d > 0 && d <= s + 2 ? f : 0;
+  D.style.setProperty('--H', h ? h + 'px' : '100%'); if (a) { D.style.setProperty('--sat', s + 29 + 'px'); D.style.background = '#fff'; } else { D.style.removeProperty('--sat'); D.style.background = ''; } };
+fit(); addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { if (!document.hidden) fit(); });
+})();
