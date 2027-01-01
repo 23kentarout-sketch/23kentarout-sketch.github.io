@@ -92,6 +92,7 @@ const STAGE = (() => {
     for (const b of st.blocks) if (!b.bad) { const p = pos(b); burst(p.x, p.y, 7, { up: 1, v: 520, to: { x: W * .3, y: 24 } }); } st.blocks = st.blocks.filter(b => b.bad);
     burst(W / 2, y, 8 + pow * 16, { up: 1, v: 620, w: 1.4, k: 'candy' }); burst(W / 2, y + 6, 8, { v: 260, k: 'dust', life: .5 }); if (big) st.flash = .8;
   };
+  const crowd = ws => ws.forEach((who, i) => st.fly.push({ who, x: W * (i + .5) / ws.length, y: ground + 20 + Math.random() * 60, vx: (Math.random() - .5) * 160, vy: -760 - Math.random() * 620, r: 0, vr: (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 8), t: 0, big: 1 }));
   const leave = () => { for (const b of st.blocks) { b.fall = 1; b.land = 0; } if (st.cust) { st.cust.mood = 3; st.cust.out = .001; } };
   const pos = b => { const s = b.side === 'd' ? -1 : 1, off = s * (44 + BW() / 2), a = st.tilt; const lx = off, ly = -6 - BH / 2 - b.slot * (BH + 1); return { x: W / 2 + lx * Math.cos(a) - ly * Math.sin(a), y: plankY() + lx * Math.sin(a) + ly * Math.cos(a), r: a }; };
   const flier = k => { const r = Math.random() < .5; st.bon.push({ k, x: r ? -50 : W + 50, y: Math.max(190, ground - 235 - Math.random() * 40), v: (r ? 1 : -1) * (62 + Math.random() * 40), t: 0 }); };
@@ -120,6 +121,8 @@ const STAGE = (() => {
     if (st.shop < 6) { c.fillStyle = st.fever ? '#fff' : '#ffce6b'; c.fillRect(0, ground - 30, W, H); A.LN([[-5, ground - 30], [W + 5, ground - 30]], 3); if (!st.fever) { c.fillStyle = '#f5b645'; for (let q = 0; q < 9; q++) { c.beginPath(); c.ellipse((q * 53 + 20) % W, ground - 14 + (q % 3) * 9, 9, 3, 0, 0, TAU); c.fill(); } } } else { c.fillStyle = st.fever ? '#fff' : '#cbbcf5'; c.beginPath(); c.ellipse(W / 2, ground + 130, W * .95, 165, 0, 0, TAU); c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
     /* 列 */
     for (let q = st.line.length - 1; q >= 0; q--) { const l = st.line[q], tx = W - 26 - q * 5 + (q ? 18 : 0), ty = ground - 26; l.x = l.x == null ? W + 80 : lerp(l.x, W - 24 + q * 26, Math.min(1, dt * 6)); c.save(); c.translate(l.x, ground - 22 - Math.abs(Math.sin(t * 6 + q)) * 5); c.scale(.62, .62); (A.CH[l.who] || A.CH.kid)(t + q, 0); c.restore(); }
+    /* 決算書の夜の行列 */
+    for (let q = Math.min(4, (st.wait || []).length) - 1; q >= 0; q--) { const l = st.wait[q], tx = W / 2 + 76 + q * 38; l.x = l.x == null ? W + 60 : lerp(l.x, tx, Math.min(1, dt * 7)); c.save(); c.translate(l.x, ground - 14 - Math.abs(Math.sin(t * 5 + q * 1.7)) * 6); c.scale(.56, .56); (A.CH[l.who] || A.CH.kid)(t + q, 0); c.restore(); }
     /* シーソー */
     let dw = 0; if (st.tgt) dw = st.tgt; else { const nD = st.blocks.filter(b => b.land && !b.bad && b.side === 'd').length, nC = st.blocks.filter(b => b.land && !b.bad && b.side === 'c').length; dw = clamp((nC - nD) * .075, -.13, .13); } st.vt += (dw - st.tilt) * 210 * dt; st.vt *= Math.pow(.004, dt); st.tilt = clamp(st.tilt + st.vt * dt, -.26, .26);
     st.vj += 1900 * dt; st.jump = Math.max(-64, st.jump + st.vj * dt); if (st.jump > 0) { if (st.vj > 200) st.vs = 5; st.jump = 0; st.vj = 0; } st.vs += (0 - st.squash) * 420 * dt; st.vs *= Math.pow(.002, dt); st.squash = clamp(st.squash + st.vs * dt, -.8, 1);
@@ -144,5 +147,5 @@ const STAGE = (() => {
     if (st.flash > 0) { f.fillStyle = `rgba(255,255,255,${st.flash * .7})`; f.fillRect(0, 0, W, H); st.flash -= dt * 5; }
     if (st.dark > 0) { const g = f.createRadialGradient(st.px, st.py, 50, st.px, st.py, 175); g.addColorStop(0, 'rgba(10,4,24,0)'); g.addColorStop(1, `rgba(10,4,24,${.86 * st.dark})`); f.fillStyle = g; f.fillRect(0, 0, W, H); }
   };
-  return { st, init, size, frame, flier, tap, newCust, place, amount, launch, leave, burst, pop, luck, pt, get W() { return W; }, get H() { return H; }, set ground(v) { ground = v; }, get ground() { return ground; }, plankY };
+  return { st, init, size, frame, flier, tap, newCust, place, amount, launch, crowd, leave, burst, pop, luck, pt, get W() { return W; }, get H() { return H; }, set ground(v) { ground = v; }, get ground() { return ground; }, plankY };
 })();
