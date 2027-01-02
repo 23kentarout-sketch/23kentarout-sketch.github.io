@@ -13,23 +13,30 @@ const TW = { on: [] };
 function board(ps) {
   const p = $('paper'); p.hidden = false; p.className = 'twp' + (ps.length > 1 ? ' two' : ''); p.onclick = null;
   p.innerHTML = `<div id="pbody">${ps.map(z => `<div class="tw k_${z.id}" id="tw_${z.id}"><h3>${ICO[z.id]}${z.t}${z.s ? `<small>${z.s}</small>` : ''}</h3><div class="hd"><span>${z.L}</span><span>${z.R}</span></div><div class="cs"><div class="l"></div><div class="r"></div></div></div>`).join('')}</div>`;
-  for (const z of ps) TW[z.id] = { ...z, l: [], r: [], H: 90 }; TW.on = ps.map(z => z.id); fitB();
+  for (const z of ps) TW[z.id] = { ...z, l: [], r: [], H: 90 }; TW.on = ps.map(z => z.id); TW.wr = 64; fitB();
 }
-function fitB() { for (const id of TW.on) $('tw_' + id).querySelector('.cs').style.height = '40px'; const t = $('paper').getBoundingClientRect().top, b = $('hand').getBoundingClientRect().top, n = TW.on.length, big = b - t - 52 - n * 46, h = Math.round(clamp((big - (big > n * 110 ? 60 : big > n * 80 ? 30 : 0)) / n, 52, n > 1 ? 124 : 190)); for (const id of TW.on) { TW[id].H = h; $('tw_' + id).querySelector('.cs').style.height = h + 'px'; lay(id); } layout(); }
+/* 高さの決め方: まず全部の行に、字が切れない高さ（M）を配る。のこりを、金額の大きさで分ける。入らない時は、行を同じだけ低くして字も小さくする */
+function fitB() {
+  const P = $('paper'), n = TW.on.length, cs = id => $('tw_' + id).querySelector('.cs'), wh = $('why').offsetHeight + 9; TW.wr = Math.max(TW.wr || 64, wh); const go = () => { for (const id of TW.on) cs(id).style.height = '0px'; const r = P.getBoundingClientRect(); return $('hand').getBoundingClientRect().top - TW.wr - r.top - r.height - 4; };
+  const nd = id => Math.max(2, TW[id].l.length, TW[id].r.length), N = TW.on.reduce((t, id) => t + nd(id), 0); P.classList.remove('slim'); let T = go(); if (T / N < 17) { P.classList.add('slim'); T = go(); } if (T < N * 12.5) { const h = $('hand'), k = h.offsetHeight; if (k > 140) { h.style.setProperty('--th', Math.max(140, Math.floor(k - N * 12.5 + T)) + 'px'); T = go(); } } const M = clamp(Math.floor(T / N * 2) / 2, 12, 28), ex = Math.max(0, T - N * M) / n; P.classList.toggle('b1', M >= 24.5); P.classList.toggle('s1', M < 19); P.classList.toggle('s2', M < 15.5);
+  for (const id of TW.on) { const B = TW[id], lo = nd(id) * M; B.M = M; B.H = Math.round(Math.max(lo, Math.min(lo + ex, n > 1 ? 160 : 200))); cs(id).style.height = B.H + 'px'; lay(id); } layout();
+}
 const refit = () => { if (TW.on.length && $('paper').className.startsWith('twp') && !$('paper').hidden) fitB(); else layout(); };
 function lay(id) {
-  const B = TW[id], MIN = TW.on.length > 1 ? (B.H > 105 ? 20 : 17) : 24; for (const s of ['l', 'r']) { const L = B[s]; if (!L.length) continue; const tg = Math.min(1, sumV(L) / B.max) * B.H; let h = L.map(z => Math.max(MIN, (z.w == null ? z.v : z.w) / B.max * B.H)), ov = h.reduce((a, b) => a + b, 0) - tg; const fx = h.reduce((a, b) => a + b - MIN, 0); if (ov > 0) h = fx > ov ? h.map(z => z - ov * (z - MIN) / fx) : h.map(z => z * B.H / Math.max(B.H, h.reduce((a, b) => a + b, 0))); L.forEach((z, i) => z.e.style.height = h[i].toFixed(1) + 'px'); }
+  const B = TW[id], M = B.M || 24; for (const s of ['l', 'r']) { const L = B[s], n = L.length; if (!n) continue; const S = sumV(L) || 1, k = S / B.max; let t = Math.max(n * M, Math.min(1, k) * B.H); if (k < .999) t = Math.min(t, Math.max(n * M, B.H - M * .7)); t = Math.min(t, B.H); const x = t - n * M; for (const z of L) { z.e.style.height = ((x > 0 ? M + x * (z.w == null ? z.v : z.w) / S : t / n) + 2.5).toFixed(1) + 'px'; nameFit(z.e); } }
 }
+/* 長い名前は、切れる前に字を小さくする */
+const nameFit = e => { const s = e.querySelector('s'), u = e.querySelector('u'); if (!s || !u) return; s.style.fontSize = u.style.fontSize = ''; s.style.letterSpacing = ''; for (let k = 13; k >= 8.5 && s.scrollWidth > s.clientWidth; k -= .5) { s.style.fontSize = k + 'px'; if (k < 12) u.style.fontSize = Math.max(9.5, k) + 'px'; } if (s.scrollWidth > s.clientWidth) s.style.letterSpacing = '-.08em'; };
 /* 1つ積む。from があれば、そこから飛んでいく */
 function put(id, s, it, from) {
-  const B = TW[id], e = el('b', null, 'bk ' + (it.c || (s === 'l' ? 'y' : 't'))); e.innerHTML = `<s>${esc(it.n)}</s><u>${it.q || G.veil && G.veil.has(it.vk || it.k) ? '？' : n0(it.v)}</u>`; if (n0(it.v).length + it.n.length * 1.6 > 18) e.classList.add('sm'); if (it.k) e.dataset.k = it.k; const o = { ...it, e }; B[s].push(o); $('tw_' + id).querySelector('.cs .' + s).append(e); lay(id);
+  const B = TW[id], e = el('b', null, 'bk ' + (it.c || (s === 'l' ? 'y' : 't'))); e.innerHTML = `<s>${esc(it.n)}</s><u>${it.q || G.veil && G.veil.has(it.vk || it.k) ? '？' : n0(it.v)}</u>`; if (n0(it.v).length + it.n.length * 1.6 > 18) e.classList.add('sm'); if (it.k) e.dataset.k = it.k; const o = { ...it, e }; B[s].push(o); $('tw_' + id).querySelector('.cs .' + s).append(e); if (B[s].length * B.M > B.H + .5) fitB(); else lay(id);
   if (from && e.animate) { const r = e.getBoundingClientRect(), x = from.left + from.width / 2 - r.left - r.width / 2, y = from.top + from.height / 2 - r.top - r.height / 2; e.animate([{ transform: `translate(${x}px,${y}px) scale(1.15) rotate(${x > 0 ? 8 : -8}deg)`, zIndex: 9 }, { transform: 'none', zIndex: 9 }], { duration: 230, easing: 'cubic-bezier(.5,.1,.9,.5)' }); }
   return o;
 }
-const thud = (o, k = 0) => { const r = o.e.getBoundingClientRect(); SND.land(k); SND.buzz(14); S0.shake = Math.max(S0.shake, .35); o.e.classList.remove('hit'); void o.e.offsetWidth; o.e.classList.add('hit'); STAGE.burst(r.left + r.width / 2, r.bottom, 7, { k: 'dust', v: 200, life: .5 }); STAGE.burst(r.left + r.width / 2, r.top, 5, { k: 'candy', v: 260 }); if (S0.boss) S0.boss.hit = 1; };
+const thud = (o, k = 0) => { nameFit(o.e); const r = o.e.getBoundingClientRect(); SND.land(k); SND.buzz(14); S0.shake = Math.max(S0.shake, .35); o.e.classList.remove('hit'); void o.e.offsetWidth; o.e.classList.add('hit'); STAGE.burst(r.left + r.width / 2, r.bottom, 7, { k: 'dust', v: 200, life: .5 }); STAGE.burst(r.left + r.width / 2, r.top, 5, { k: 'candy', v: 260 }); if (S0.boss) S0.boss.hit = 1; };
 const say = (who, t) => { const b = $('bub'); b.hidden = true; void b.offsetWidth; b.hidden = false; b.className = 'say'; $('tag').hidden = true; $('pip').innerHTML = ''; $('doc').replaceChildren(mini(who)); $('txt').innerHTML = `<i>${WHOV[who]}</i>${t}`; refit(); };
 const hush = () => { $('bub').hidden = true; refit(); };
-const ask1 = h => { why(h); $('why').classList.add('ask'); };
+const ask1 = h => { why(h); $('why').classList.add('ask'); if (TW.on.length && $('why').offsetHeight + 9 > TW.wr) refit(); };
 const foe = who => { S0.hidePlank = true; S0.boss = { who, hp: 0, max: 0 }; };
 const bye = (big = 1) => { STAGE.launch(.9, big); SND.boom(G.combo % 7); SND.coin(0); SND.buzz([20, 20, 40]); };
 const peek = async () => { const g = G, n = $('why').textContent.length, t = setTimeout(() => { if (G === g && g.skip) g.skip(); }, (700 + n * 45) * (window.__fast || 1)); await anyTap(); clearTimeout(t); };
@@ -41,7 +48,7 @@ async function land(p, s, it, a, w, k = .2, soft) {
 
 /* ───── 手 ───── */
 const zl = (k, t) => { const e = el('div', null, 'zl'); e.innerHTML = ICO[k] + `<b>${t}</b>`; return e; }, line2 = ws => { S0.wait = ws.map(who => ({ who })); };
-const fcard = (n, v, d) => { const c = el('button', null, 'card fc' + (n.length > 7 ? ' long' : '')); c.dataset.n = n; c.append(el('b', n)); if (v != null) { const u = el('u', Y(v)); if (Y(v).length > 9) u.style.fontSize = '14px'; c.append(u); } if (d) c.append(el('small', d)); return c; };
+const fcard = (n, v, d) => { const c = el('button', null, 'card fc' + (n.length > 7 ? ' long' : '')); c.dataset.n = n; c.append(el('b', n)); if (v != null) { const u = el('u', Y(v)); if (Y(v).length > 9) u.style.fontSize = Y(v).length > 11 ? '11.5px' : '14px'; c.append(u); } if (d) c.append(el('small', d)); return c; };
 /* 札を、場所に向けて投げる（場所をおしてもいい）。zs=[{k,t,s,c}]。まちがえたら、わけを言って考え直し */
 const aim = (c, zs, ans, no, cls) => new Promise(r => {
   const g = G; let bad = 0; const Z = {}; for (const z of zs) { const b = Z[z.k] = el('button', null, `zone az ${z.c || ''}`); b.append(el('b', z.t)); if (z.s) b.append(el('small', z.s)); b.dataset.z = z.k; b.onclick = () => go(z.k); }

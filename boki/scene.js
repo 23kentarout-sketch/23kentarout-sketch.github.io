@@ -102,7 +102,7 @@ const STAGE = (() => {
   const SKY = [['#ffb347', '#ff7a4d'], ['#3fd0ff', '#1fb1ee'], ['#3fd0ff', '#1fb1ee'], ['#ff8a5c', '#ff5a5a'], ['#4b2a86', '#33206b']];
   const mix = (a, b, k) => { const p = s => [1, 3, 5].map(i => parseInt(s.substr(i, 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], k)))})`; };
   const sky = () => {
-    const d = clamp(st.sky, 0, 1) * (SKY.length - 1), i = Math.min(SKY.length - 2, Math.floor(d)), k = d - i; let a = mix(SKY[i][0], SKY[i + 1][0], k), b = mix(SKY[i][1], SKY[i + 1][1], k); if (st.shop >= 7) { a = '#2a1a5e'; b = '#1c1148'; }
+    const d = clamp(st.sky, 0, 1) * (SKY.length - 1), i = Math.min(SKY.length - 2, Math.floor(d)), k = d - i; let a = mix(SKY[i][0], SKY[i + 1][0], k), b = mix(SKY[i][1], SKY[i + 1][1], k); if (st.shop >= 7) { a = '#2a1a5e'; b = '#1c1148'; } st.top = a;
     c.fillStyle = a; c.fillRect(0, 0, W, H); const cx = W / 2, cy = ground - 120, R = Math.hypot(W, H), n = 14, sp = st.fever ? 1.7 : .06 + Math.min(12, st.combo || 0) * .05, cols = [RED, YEL, PNK, TEA]; st.fv += (st.fever ? 1 : 0 - st.fv) * .15; st.ray = (st.ray || 0) + sp * st.dt;
     for (let q = 0; q < n * (st.fever ? 2 : 1); q++) { if (!st.fever && q >= n) break; const m = st.fever ? n * 2 : n, w = TAU / m * (st.fever ? 1.01 : .5), s = q * TAU / m + st.ray; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, s, s + w); c.closePath(); c.fillStyle = st.fever ? cols[q % 4] : b; c.fill(); }
     if (!st.fever) { const nt = clamp((st.sky - .75) * 4, 0, 1) || (st.shop >= 7 ? 1 : 0); if (nt > 0) { c.fillStyle = '#fff'; for (let q = 0; q < 34; q++) { c.globalAlpha = nt * (.4 + .6 * Math.abs(Math.sin(t * 1.5 + q))); const x = (q * 97.3) % W, y = (q * 61.7) % (ground - 60), r = 1 + (q % 3) * .7; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } c.globalAlpha = 1; } if (st.shop < 7) for (let q = 0; q < 4; q++) A.cloud(((q * 137 + t * (5 + q * 2)) % (W + 160)) - 80, 70 + q * 52, .7 + (q % 2) * .35, .75 * (1 - nt * .7)); }
@@ -147,5 +147,6 @@ const STAGE = (() => {
     if (st.flash > 0) { f.fillStyle = `rgba(255,255,255,${st.flash * .7})`; f.fillRect(0, 0, W, H); st.flash -= dt * 5; }
     if (st.dark > 0) { const g = f.createRadialGradient(st.px, st.py, 50, st.px, st.py, 175); g.addColorStop(0, 'rgba(10,4,24,0)'); g.addColorStop(1, `rgba(10,4,24,${.86 * st.dark})`); f.fillStyle = g; f.fillRect(0, 0, W, H); }
   };
-  return { st, init, size, frame, flier, tap, newCust, place, amount, launch, crowd, leave, burst, pop, luck, pt, get W() { return W; }, get H() { return H; }, set ground(v) { ground = v; }, get ground() { return ground; }, plankY };
+  const skyAt = k => { const p = s => s && s[0] === '#' ? [1, 3, 5].map(i => parseInt(s.substr(i, 2), 16)) : (s || '').match(/\d+/g) || [255, 179, 71], x = p(st.top); return `rgb(${x.map((v, i) => Math.round(lerp(+v, [29, 16, 38][i], k)))})`; };
+  return { st, init, size, frame, skyAt, flier, tap, newCust, place, amount, launch, crowd, leave, burst, pop, luck, pt, get W() { return W; }, get H() { return H; }, set ground(v) { ground = v; }, get ground() { return ground; }, plankY };
 })();
