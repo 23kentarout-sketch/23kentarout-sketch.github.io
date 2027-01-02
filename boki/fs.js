@@ -36,7 +36,7 @@ const peek = async () => { const g = G, n = $('why').textContent.length, t = set
 const tipF = k => { addTip(base(G.day) * k * perks() * (pk('reno') ? 2 : 1), STAGE.W / 2 + (R() - .5) * 120, STAGE.ground - 90); hud(); };
 /* 正解した時: 積む → 客がぶっとぶ → わけ（はじめての時と、まちがえた時だけ） */
 async function land(p, s, it, a, w, k = .2, soft) {
-  const g = G, o = put(p, s, it, a.from); await wait(230); if (!run(g)) return; if (!a.bad) G.combo++; thud(o, Math.min(9, G.combo)); S0.combo = G.combo; bye(0); tipF(k * (a.bad ? .4 : cmul())); if (G.combo > 2) STAGE.pop(`${G.combo}コンボ`, STAGE.W / 2, STAGE.ground - 40, { size: 20, col: TEA, vy: -26 }); if (!$('bub').hidden) { $('bub').hidden = true; } if (w) { why(w); await wait(200); if (!run(g)) return; await (soft && !a.bad ? peek() : anyTap()); } else { why(''); await wait(240); } return o;
+  const g = G, o = put(p, s, it, a.from); await wait(230); if (!run(g)) return; if (!a.bad) G.combo++; thud(o, Math.min(9, G.combo)); S0.combo = G.combo; bye(0); tipF(k * (a.bad ? .4 : cmul())); if (G.combo > 2) STAGE.pop(`${G.combo}コンボ`, STAGE.W / 2, STAGE.ground - 40, { size: 20, col: TEA, vy: -26 }); if (!$('bub').hidden) { $('bub').hidden = true; } if (w) { why(OKC + w); await wait(200); if (!run(g)) return; await (soft && !a.bad ? peek() : anyTap()); } else { why(''); await wait(240); } return o;
 }
 
 /* ───── 手 ───── */
@@ -45,16 +45,16 @@ const fcard = (n, v, d) => { const c = el('button', null, 'card fc' + (n.length 
 /* 札を、場所に向けて投げる（場所をおしてもいい）。zs=[{k,t,s,c}]。まちがえたら、わけを言って考え直し */
 const aim = (c, zs, ans, no, cls) => new Promise(r => {
   const g = G; let bad = 0; const Z = {}; for (const z of zs) { const b = Z[z.k] = el('button', null, `zone az ${z.c || ''}`); b.append(el('b', z.t)); if (z.s) b.append(el('small', z.s)); b.dataset.z = z.k; b.onclick = () => go(z.k); }
-  const go = k => { if (paused || g.mode !== 'aim' || g !== G || !Z[k] || Z[k].disabled) return 0; SND.init(); if (k === ans) { g.mode = 'les'; const q = (c.isConnected ? c : Z[k]).getBoundingClientRect(); SND.fling(); hand('', []); why(''); r({ bad, from: { left: q.left, top: q.top, width: q.width, height: q.height } }); return 1; } bad++; G.combo = 0; S0.combo = 0; Z[k].disabled = true; Z[k].classList.add('no'); missed(''); why(no(k), 1); return 0; };
+  const go = k => { if (paused || g.mode !== 'aim' || g !== G || !Z[k] || Z[k].disabled) return 0; SND.init(); if (k === ans) { g.mode = 'les'; mark(1); const q = (c.isConnected ? c : Z[k]).getBoundingClientRect(); SND.fling(); hand('', []); why(''); r({ bad, from: { left: q.left, top: q.top, width: q.width, height: q.height } }); return 1; } bad++; G.combo = 0; S0.combo = 0; Z[k].disabled = true; Z[k].classList.add('no'); missed(''); why(no(k), 1); return 0; };
   const way = (x, y) => { const m = c.getBoundingClientRect(), h = getComputedStyle(c).transform, cx = m.left + m.width / 2 - x, cy = m.top + m.height / 2 - y; let best = null, bv = .35; for (const k in Z) { const q = Z[k].getBoundingClientRect(), a = q.left + q.width / 2 - cx, b = q.top + q.height / 2 - cy, v = (a * x + b * y) / (Math.hypot(a, b) * Math.hypot(x, y) || 1); if (v > bv) { bv = v; best = k; } } return best && go(best); };
   const ks = zs.map(z => Z[z.k]), kids = cls.startsWith('tri') ? [...ks, c] : cls === 'quad' ? [zl('bs', '写真'), ks[0], ks[1], zl('pl', '日記'), ks[2], ks[3], c] : [ks[0], c, ks[1]]; hand('aim ' + cls, kids); g.mode = 'aim'; g.aim = { go, way, ans, free: cls !== 'lr' && cls !== 'ud', ud: cls === 'ud' };
 });
 /* いくつかから1つ */
-const sel = (ls, ans, no) => new Promise(r => { let bad = 0; G.mode = 'les'; G.cans = ans; const t = $('why').innerHTML, k = $('why').className; chips('', R.sh(ls), ans, () => { SND.pick(); r(bad); }, z => { bad++; G.combo = 0; missed(''); why(no(z, bad), 1); }); if (t) { $('why').innerHTML = t; $('why').className = k; } });
+const sel = (ls, ans, no) => new Promise(r => { let bad = 0; G.mode = 'les'; G.cans = ans; const t = $('why').innerHTML, k = $('why').className; chips('', R.sh(ls), ans, () => { SND.pick(); mark(1); r(bad); }, z => { bad++; G.combo = 0; missed(''); why(no(z, bad), 1); }); if (t) { $('why').innerHTML = t; $('why').className = k; } });
 /* 紙の中の1か所を、指でおす */
 const touch = (ans, none, no) => new Promise(r => {
   const g = G, p = $('paper'); let bad = 0; const A = [].concat(ans), b = el('button', none || '', 'big nx2'); g.mode = 'touch'; g.bk = { zone: A[0] };
-  const go = (k, e) => { if (paused || g.mode !== 'touch' || g !== G || e.classList.contains('no')) return; SND.init(); if (A.includes(k)) { g.mode = 'les'; p.onclick = null; e.classList.add('yes'); hand('', []); r({ bad, e }); } else { bad++; e.classList.add('no'); setTimeout(() => e.classList.remove('no'), 500); G.combo = 0; missed(''); why(no(k, bad), 1); } };
+  const go = (k, e) => { if (paused || g.mode !== 'touch' || g !== G || e.classList.contains('no')) return; SND.init(); if (A.includes(k)) { g.mode = 'les'; mark(1); p.onclick = null; e.classList.add('yes'); hand('', []); r({ bad, e }); } else { bad++; e.classList.add('no'); setTimeout(() => e.classList.remove('no'), 500); G.combo = 0; missed(''); why(no(k, bad), 1); } };
   b.dataset.z = 'none'; b.onclick = () => go('none', b); p.onclick = ev => { const e = ev.target.closest('[data-k]'); if (e) go(e.dataset.k, e); }; if (none) hand('nx', [b]); else hand('', []); p.classList.add('tch'); refit();
 });
 
@@ -69,7 +69,7 @@ async function nPL(f) {
     const first = !told[c.n]; told[c.n] = 1; const b = $('bub').hidden; await land('pl', c.s, { n: c.n, v: c.v, k: c.s }, a, first || a.bad ? (c.s === 'r' ? '<b>かせいだ</b> お客が くれるお金' : '<b>使った</b> 売る物を買うのに、はらうお金') : ''); if (!run(g)) return; if (!b) $('bub').hidden = false;
   }
   const n = f.net, q = put('pl', 'l', { n: 'あと', v: n, q: 1, c: 'ask' }); foe('owner'); SND.pick(); ask1('左の山に、あと<b>いくら</b> 足したら、右の山と そろう？'); miss += await sel([...new Set([n, f.rev, f.rev + f.exp, f.exp])].map(Y), Y(n), z => z === Y(f.rev) ? 'それは、かせいだ分の ぜんぶ。使った分は？' : z === Y(f.exp) ? 'それは、使った分。のこりは？' : 'かせいだ分から、使った分を ひいてみて'); if (!run(g)) return;
-  q.e.className = 'bk p'; q.e.querySelector('s').textContent = 'もうけ'; q.e.querySelector('u').textContent = n0(n); thud(q, 6); await wait(160); $('bub').hidden = true; bye(); tipF(.8); STAGE.pop(`もうけ ${Y(n)}！`, STAGE.W / 2, STAGE.ground - 130, { size: 32, life: 1.3 }); why(`<b>もうけ</b> かせいだ ${n0(f.rev)} − 使った ${n0(f.exp)}。左に置くと、左右が そろう`); await wait(700); if (!run(g)) return; await anyTap(); if (!run(g)) return;
+  q.e.className = 'bk p'; q.e.querySelector('s').textContent = 'もうけ'; q.e.querySelector('u').textContent = n0(n); thud(q, 6); await wait(160); $('bub').hidden = true; bye(); tipF(.8); STAGE.pop(`もうけ ${Y(n)}！`, STAGE.W / 2, STAGE.ground - 130, { size: 32, life: 1.3 }); why(`${OKC}<b>もうけ</b> かせいだ ${n0(f.rev)} − 使った ${n0(f.exp)}。左に置くと、左右が そろう`); await wait(700); if (!run(g)) return; await anyTap(); if (!run(g)) return;
   foe('cal'); say('cal', 'きょうの売り買いが、<b>1枚の日記</b>になった。これの 本当の名前が <b>損益計算書</b>'); board([{ id: 'pl', t: '日記', s: '損益計算書（P/L）', L: '使った', R: 'かせいだ', max: f.rev }]); put('pl', 'l', { n: '仕入', v: f.exp, k: 'X' }); put('pl', 'l', { n: 'もうけ', v: n, c: 'p', k: 'NET' }); put('pl', 'r', { n: '売上', v: f.rev, k: 'R' }); SND.land(5); await tap('なるほど'); if (!run(g)) return;
   miss += await guest([{ who: 'bank', t: '「イマ 店ニ、オ金ハ イクラ アル？」', a: 'none', w: '日記にあるのは「使った」と「かせいだ」だけ。<b>いま 何があるか</b>は、もう1枚の紙で', h: '<b>もうけ</b>は「ふえた分」。きのうから レジにあった お金は、入ってないよ' }], 'この紙には 書いてない'); return miss;
 }
@@ -84,7 +84,7 @@ async function nBS(f) {
   for (const c of ord) {
     ask1(`<b>${esc(c.n)}</b>　いまの店の写真に、うつる？`); const a = await aim(fcard(c.n, c.v, c.d), [{ k: 'u', t: 'うつる', s: 'いま、持ってる', c: 'u' }, { k: 'd', t: 'うつらない', s: 'もう、持ってない', c: 'dn' }], c.y ? 'u' : 'd', () => H[c.n] || `${esc(c.n)}は、いまも店の物？`, 'ud'); if (!run(g)) return; miss += a.bad;
     if (c.y) { const o = put('bs', 'l', { n: c.n, v: c.v, k: 'A' + c.n }, a.from); await wait(230); if (!run(g)) return; if (!a.bad) G.combo++; thud(o, G.combo); } else { if (!a.bad) G.combo++; SND.land(G.combo); STAGE.burst(STAGE.W / 2, a.from.top + 40, 16, { k: 'dust', v: 300, life: .7 }); await wait(200); }
-    if (!a.bad) tipF(.2); why(`<b>${c.y ? 'うつる' : 'うつらない'}</b> ${W[c.n] || 'いま 持ってる物'}`); await (a.bad || c.n !== '売れたお菓子' ? anyTap() : peek()); if (!run(g)) return;
+    if (!a.bad) tipF(.2); why(`${OKC}<b>${c.y ? 'うつる' : 'うつらない'}</b> ${W[c.n] || 'いま 持ってる物'}`); await (a.bad || c.n !== '売れたお菓子' ? anyTap() : peek()); if (!run(g)) return;
   }
   const lo = [...R.sh(li.filter(o => ACC[o.src[0] ? o.src[0].k : o.n].g !== 'Q')).slice(0, 2), ...li.filter(o => o.n === '資本金')]; foe('truck'); say('truck', `「ぜんぶで ${Y(f.ta)}か。<b>そのお金、どっから 来たん？</b>」`); await wait(450); if (!run(g)) return;
   const eL = f.tl - sumV(lo) - re.v; if (eL > 0) put('bs', 'r', { n: 'ほか', v: eL, c: 'g', k: 'etcL' }); const D2 = { 買掛金: 'ツケで仕入れて、まだ はらってない', 資本金: '店を始める時、ペンギン社長がくれた', 借入金: '銀行に 返す約束' };
@@ -276,7 +276,7 @@ async function nAdj(f, n = 3) {
   const zr = ask.some(z => !z.d), ZS = [{ k: '-', t: 'へる', c: 'rd' }, ...(zr ? [{ k: '0', t: 'かわらない', c: '' }] : []), { k: '+', t: 'ふえる', c: 'pu' }];
   for (const z of ask) {
     const up = z.k && (ACC[z.k].g === 'X' ? z.x > 0 : z.y > 0), gr = z.k && ACC[z.k].g === 'X' ? '使った分' : 'かせいだ分', v = Math.abs(z.d), a = await aim(fcard(`${z.l.d[0][0]} ／ ${z.l.c[0][0]}`, z.l.d[0][1], '今日の直し'), ZS, z.d < 0 ? '-' : z.d > 0 ? '+' : '0', () => z.k ? `「${esc(z.k)}」は、${gr}。それが ${up ? 'ふえた' : 'へった'}。もうけは？` : 'この2つは、使った？ かせいだ？ どっちでも ない時は？', zr ? 'tri' : 'tri t2'); if (!run(g)) return; miss += a.bad; hush();
-    x += z.x; y += z.y; A.v = x; B.v = y; P.v = Math.max(0, y - x); lay('pl'); if (!a.bad) G.combo++; thud(P, G.combo); STAGE.pop(z.d ? `もうけ ${z.d < 0 ? '−' : '＋'}${n0(v)}` : 'もうけ そのまま', STAGE.W / 2, STAGE.ground - 60, { size: 25, col: z.d < 0 ? '#ff8d86' : TEA }); if (!a.bad) tipF(.25); why(z.k ? `<b>${z.d < 0 ? 'へる' : 'ふえる'}</b> ${gr}（${esc(z.k)}）が ${n0(v)} ${up ? 'ふえた' : 'へった'}から` : '<b>かわらない</b> 使った分も、かせいだ分も 動いてない'); await wait(250); if (!run(g)) return; await (a.bad || !SV.fl.adj ? anyTap() : peek()); if (!run(g)) return;
+    x += z.x; y += z.y; A.v = x; B.v = y; P.v = Math.max(0, y - x); lay('pl'); if (!a.bad) G.combo++; thud(P, G.combo); STAGE.pop(z.d ? `もうけ ${z.d < 0 ? '−' : '＋'}${n0(v)}` : 'もうけ そのまま', STAGE.W / 2, STAGE.ground - 60, { size: 25, col: z.d < 0 ? '#ff8d86' : TEA }); if (!a.bad) tipF(.25); why(OKC + (z.k ? `<b>${z.d < 0 ? 'へる' : 'ふえる'}</b> ${gr}（${esc(z.k)}）が ${n0(v)} ${up ? 'ふえた' : 'へった'}から` : '<b>かわらない</b> 使った分も、かせいだ分も 動いてない')); await wait(250); if (!run(g)) return; await (a.bad || !SV.fl.adj ? anyTap() : peek()); if (!run(g)) return;
   }
   SV.fl.adj = 1; return miss;
 }
@@ -301,8 +301,8 @@ async function nBox(f, st, n) {
   for (const [i, c] of ls.entries()) {
     const q = ASKW[c.n] || SAYW[c.k] && [SAYW[c.k][0], `「${c.n}は、けっきょく いくら？」`] || ['kid', `「${c.n}は、いくら？」`], o = hs.get(c); foe(q[0]); say(q[0], q[1]); o.e.classList.add('now');
     const memo = `<span class="mem"><b>${esc(c.n)}${c.n !== c.k ? `（もとは ${esc(c.k)}）` : ''}は、いくら？</b><i>直す前</i><u>${n0(c.pre)}</u>${js(c).map((l, j) => `<i>${j ? '' : '今日の直し'}</i><u>${jpS(l.d)} ／ ${jpS(l.c)}</u>`).join('')}</span>`, alt = [c.v, ...fillAlt(c.v, [c.pre, ...c.ad.map(a => Math.abs(a)), c.ad.reduce((a, z) => a - z, c.pre), c.v + Math.abs(c.ad[0])].filter(z => z > 0))], hint = b => b < 2 ? `${esc(c.k)}の家は ${side(c.k)}。家の側に書いたら ふえる、反対なら へる` : `${n0(c.pre)} ${c.ad.map(sg).join(' ')}`; let bad = 0;
-    if (st < 5) { ask1(memo); bad = await sel(alt.map(n0), n0(c.v), (z, b) => hint(b)); } else { bad = await new Promise(rr => { let b = 0; g.mode = 'book'; g.bk = { k: 'n', ans: c.v }; pad(memo, c.v, () => rr(b), () => { b++; G.combo = 0; missed(''); why(hint(b), 1); }, '', 1); }); } if (!run(g)) return; miss += bad; hand('', []); hush();
-    o.e.className = 'bk ' + (c.g === 'L' ? 'd' : GP[c.g][1] === 'l' ? 'y' : 't'); o.e.querySelector('u').textContent = n0(c.v); if (!bad) G.combo++; thud(o, G.combo); bye(0); tipF(bad ? .2 : .5); why(`<b>${esc(c.n)}</b> ${n0(c.pre)}${nb}${c.ad.map(sg).join(nb)} ＝ <b>${n0(c.v)}</b>`); await wait(250); if (!run(g)) return; await (bad ? anyTap() : peek()); if (!run(g)) return;
+    if (st < 5) { ask1(memo); bad = await sel(alt.map(n0), n0(c.v), (z, b) => hint(b)); } else { bad = await new Promise(rr => { let b = 0; g.mode = 'book'; g.bk = { k: 'n', ans: c.v }; pad(memo, c.v, () => { mark(1); rr(b); }, () => { b++; G.combo = 0; missed(''); why(hint(b), 1); }, '', 1); }); } if (!run(g)) return; miss += bad; hand('', []); hush();
+    o.e.className = 'bk ' + (c.g === 'L' ? 'd' : GP[c.g][1] === 'l' ? 'y' : 't'); o.e.querySelector('u').textContent = n0(c.v); if (!bad) G.combo++; thud(o, G.combo); bye(0); tipF(bad ? .2 : .5); why(`${OKC}<b>${esc(c.n)}</b> ${n0(c.pre)}${nb}${c.ad.map(sg).join(nb)} ＝ <b>${n0(c.v)}</b>`); await wait(250); if (!run(g)) return; await (bad ? anyTap() : peek()); if (!run(g)) return;
   }
   return miss;
 }

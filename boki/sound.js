@@ -46,6 +46,7 @@ const SND = (() => {
     land: S((t, n) => { osc(sfx, 'sine', 170, 60, t, .16, .7); noi(sfx, t, .04, .4, 'lowpass', 2500); osc(sfx, 'triangle', nt(n, 523), nt(n, 523), t + .01, .2, .3); osc(sfx, 'sine', nt(n, 1046), nt(n, 1046), t + .01, .28, .14); }),
     boom: S((t, n) => { osc(sfx, 'sine', 220, 38, t, .42, 1); noi(sfx, t, .25, .5, 'lowpass', 3200, 200); osc(sfx, 'sawtooth', 200, 1500, t + .02, .3, .12); [0, 2, 4, 7].forEach((k, i) => osc(sfx, 'square', nt(n + k, 523), nt(n + k, 523), t + .03 + i * .045, .16, .11)); noi(sfx, t + .05, .5, .12, 'bandpass', 500, 5000, 2); }),
     coin: S((t, i) => { const k = t + i * .045; osc(sfx, 'square', 1318, 1318, k, .05, .07); osc(sfx, 'square', 1975, 1975, k + .04, .16, .07); }),
+    pin: S(t => { for (const [f, d] of [[1318.5, 0], [1046.5, .13]]) { osc(sfx, 'sine', f, f, t + d, .34, .3); osc(sfx, 'triangle', f * 2, f * 2, t + d, .16, .07); } }),
     miss: S(t => { osc(sfx, 'sawtooth', 190, 70, t, .32, .4); osc(sfx, 'square', 143, 60, t, .3, .22); noi(sfx, t, .12, .5, 'lowpass', 900); }),
     pick: S(t => { [0, 3, 5].forEach((k, i) => osc(sfx, 'triangle', nt(k, 659), nt(k, 659), t + i * .06, .18, .28)); }),
     key: S(t => { osc(sfx, 'square', 880, 860, t, .03, .1); noi(sfx, t, .015, .14, 'highpass', 3000); }),
